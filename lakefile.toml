@@ -1,0 +1,32 @@
+name = "ProbLib"
+version = "0.1.0"
+keywords = ["math", "probability", "random matrices"]
+defaultTargets = ["ProbLib"]
+testDriver = "ProbLibTest"
+lintDriver = "batteries/runLinter"
+lintDriverArgs = ["ProbLib"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+maxSynthPendingDepth = 3
+weak.linter.mathlibStandardSet = true
+weak.linter.style.longLine = false
+
+[[require]]
+name = "LeanArchitect"
+git = "https://github.com/hanwenzhu/LeanArchitect.git"
+rev = "v4.37.0"
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.1"
+
+[[lean_lib]]
+name = "ProbLib"
+
+[[lean_lib]]
+name = "ProbLibTest"
+globs = ["ProbLibTest.+"]

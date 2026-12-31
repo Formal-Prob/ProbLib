@@ -1,0 +1,1711 @@
+\input{../../.lake/build/blueprint/library/ProbLib}
+
+\chapter{Overview}\label{chap:overview}
+
+ProbLib is a library of probability theory that is not, or not yet, in Mathlib, the mathematical library of the proof assistant Lean. It is designed to sit between Mathlib and projects that build on such results, for example in statistics and learning theory.
+Version 0.1.0 covers one area: large Hermitian random matrices with entries independent up to symmetry, and sample covariance matrices.
+\cref{chap:analysis,chap:kernels-operators,chap:matrices,chap:probability} contain general results of analysis, linear algebra and probability, among them those that this area needs. They do not depend on the later chapters and can be used without them.
+Each definition and each result below has a counterpart in Lean, and Lean has checked the proofs.
+This chapter names the main theorems, says how they depend on each other, and suggests where to start.
+
+\section{The random matrices}\label{sec:overview-setting}
+
+A matrix of Wigner type, \cref{def:wigner-type}, is a random Hermitian $N\times N$ matrix $H$ whose entries are centred and independent up to symmetry. The variances $s_{ij}=\mathbb E|h_{ij}|^2$ may differ from entry to entry.
+Let $G(z)=(H-z)^{-1}$ be its Green function, \cref{def:green-function}, for $z$ in the upper half-plane.
+Under the hypotheses of the local laws below, for large $N$ the entries of $G(z)$ are close to those of a diagonal matrix with entries $m_1(z),\dots,m_N(z)$, and these numbers solve the quadratic vector equation \[-\frac1{m_i(z)}=z+\sum_js_{ij}m_j(z),\qquad\operatorname{Im}m_i(z)>0.\]
+The average of the $m_i$ is the Stieltjes transform of a probability measure, the density of states, \cref{def:density-of-states}. It is the deterministic approximation of the distribution of the eigenvalues.
+If all row sums of $(s_{ij})$ are equal to one, it is the semicircle distribution, \cref{def:semicircle}.
+
+Two conventions are used throughout.
+The equation is studied for a kernel on a general measurable space, and with a real number $a_i$, the shift, added to $z$, \cref{def:qve-solution}, so that one theory covers matrices of every dimension and their limits.
+Constants are chosen before the matrix: a statement of the form ``for all $C$ there is $N_0$'' holds with the same $N_0$ for every matrix that satisfies the hypotheses.
+
+\section{Main theorems}\label{sec:overview-theorems}
+
+Two papers of O.~Ajanki, L.~Erd\H{o}s and T.~Kr\"uger are the main sources: \emph{Quadratic vector equations on complex upper half-plane}, and \emph{Universality for general Wigner-type matrices}, for the local laws and the universality in the bulk.
+In \cref{chap:local-laws,chap:universality} numbers such as Theorem~1.16 or (1.35) refer to the second paper. Everywhere else numbers such as Theorem~6.4 or (9.29) refer to the first. All numbers are those of the arXiv versions.
+
+\emph{General results.} This is a selection from the four chapters named above.
+\begin{itemize}
+\item \cref{cor:stieltjes-unique} and \cref{thm:stieltjes-convergence}: a finite measure on the real line is determined by its Stieltjes transform, and weak convergence of probability measures is pointwise convergence of the transforms on the upper half-plane.
+\item \cref{cor:courant-fischer-matrix-max-min}, \cref{cor:sorted-eigenvalues-lipschitz} and \cref{thm:davis-kahan-eigenvector}: the Courant--Fischer formula, the Lipschitz bound for ordered eigenvalues, and the Davis--Kahan theorem for an isolated eigenvalue.
+\item \cref{thm:lieb} and \cref{thm:matrix-bernstein}: Lieb's concavity theorem and the matrix Bernstein inequality.
+\item \cref{thm:mcdiarmid} and \cref{thm:hanson-wright}: McDiarmid's inequality, and the Hanson--Wright inequality with an explicit constant.
+\item \cref{thm:gaussian-vector-lipschitz} and \cref{thm:sudakov-fernique}: concentration of Lipschitz functions of a Gaussian vector, and the Sudakov--Fernique inequality for finite index sets.
+\item \cref{thm:method-of-moments}: the method of moments for a limit with bounded support.
+\item \cref{thm:kolmogorov-chentsov} and \cref{thm:independent-real-brownian-exists}: the Kolmogorov--Chentsov theorem, and the existence of independent Brownian motions.
+\end{itemize}
+
+\emph{The quadratic vector equation.}
+\begin{itemize}
+\item \cref{thm:qve-exists-unique}: for every finite kernel, every measurable shift and every $z$ in the upper half-plane the equation has exactly one solution. By \cref{thm:qve-representation} each component of the solution is the Stieltjes transform of a probability measure.
+\item \cref{thm:qve-uniformly-bounded}: the solution is bounded, by a constant that depends only on the constants of the hypotheses, under two conditions. First, for each row of the kernel, taken together with its shift, the rows close to it have enough mass. The precise condition is (2.22), and a point of positive mass counts as close to itself. Second, the shift is zero and the kernel is block fully indecomposable, \cref{def:qve-block-indecomposable}, or the kernel has a strong diagonal, \cref{def:qve-strong-diagonal}. In the case of a strong diagonal, \cref{thm:qve-sup-strong-diagonal} gives an explicit bound (Theorem 6.4). The shift need not be bounded.
+\item \cref{thm:scaling-tfae} (Theorem A.4): a symmetric irreducible matrix with non-negative entries can be scaled to a doubly stochastic matrix by diagonal matrices that are unique up to a constant factor if and only if it is fully indecomposable.
+\item \cref{prop:qve-mean-holder}: let the shift be bounded, and let the kernel be uniformly primitive and given by a profile on a probability space, \cref{def:qve-profile}. If the solution is bounded in $L^2$ above a set of energies, that is, for all $z$ with real part in this set, its average is H\"older continuous there with exponent $1/11$. This improves the exponent $1/13$ of Proposition 7.1. For zero shift no bound has to be assumed: away from zero the density of states has a density that is H\"older continuous with this exponent, \cref{cor:qve-mean-density}. An atom at zero is possible. If the kernel is block fully indecomposable, there is no atom, and the density is H\"older continuous on the whole line, \cref{cor:qve-mean-density-block}.
+\item \cref{thm:qve-density-regularity}: the density of states has a density that is H\"older continuous with exponent $\frac13$ and real analytic where it is positive.
+\item \cref{thm:qve-stability-bulk-outside}: let a function close to the solution satisfy the equation up to an error. If the density at $\operatorname{Re}z$ or the distance of $z$ to the support is bounded below, the difference from the solution is at most a constant times the error. \cref{thm:qve-stability-closed-half-plane} also covers small densities and distances. There the bound also contains two weighted averages of the error. The two weights also depend on the shift, as in Proposition 10.1; the wording of Theorem 2.12(ii) omits this.
+\item \cref{thm:density-shape}: the support of the density of states is a finite union of intervals, whose number and lengths are controlled. The density is small only near the ends of the intervals and near finitely many interior minima, and near these points it has a universal shape. At points that are approximately small minima, \cref{thm:density-shape-minimum} proves the expansion (9.29) for every component and every real displacement. Two such points are a fixed distance apart, or their distance is at most a constant times the fourth power of the smaller density, \cref{cor:minimum-distance} (Corollary 9.4).
+\item \cref{thm:single-interval}: suppose that, whenever the space is cut into two non-empty measurable parts, there are points on both sides whose rows and shifts differ by at most a small constant. Then the support is a single interval, and the density has square-root edges.
+\end{itemize}
+The last four items assume that the kernel is given by a profile on a probability space and is uniformly primitive, that the shift is bounded, and that the solution is bounded on the whole upper half-plane, \cref{def:qve-bounded-model}. The bound for the solution is a separate assumption. The second item gives conditions for it.
+
+\emph{Global laws and deterministic equivalents.}
+\begin{itemize}
+\item \cref{thm:global-law-probability}: if the variances are at most $C/N$ and a Lindeberg condition holds, the empirical distribution of the eigenvalues and the density of states are asymptotically equal: for every bounded continuous function, the difference of its two integrals tends to zero in probability. If the dimensions grow fast enough, the convergence is almost sure, \cref{thm:global-law-almost-sure}.
+\item \cref{thm:sample-covariance-resolvent-equivalent-rate}: consider $N$ independent samples with the same second moment matrix, of bounded norm. Let quadratic forms in one sample concentrate uniformly, and let the ratio of dimension and sample size be bounded. Then the resolvent of the sample covariance matrix has an explicit deterministic equivalent, with an error of order $N^{-1/2}$. The Marchenko--Pastur law, \cref{thm:marchenko-pastur}, follows for independent centred entries of variance one with bounded fourth moments.
+\item \cref{thm:ridge-risk}: the asymptotic bias and variance of ridge regression with a fixed positive penalty.
+\end{itemize}
+
+\emph{Dyson Brownian motion.}
+\begin{itemize}
+\item \cref{cor:dyson-exists}: for strictly decreasing initial positions and a noise $cW$ with $c^2/2\le1/N$, there is a probability space that carries the Brownian motion $W$ and a solution for all times without collisions.
+\item \cref{thm:dyson-multi-time}: for the real ($\beta=1$) and the complex ($\beta=2$) symmetry class and $c=\sqrt{2/(\beta N)}$, the solution has the same joint law at finitely many times as the ordered eigenvalues of a matrix-valued Brownian motion. The Brownian motion starts at a Hermitian matrix whose eigenvalues are the distinct starting points; for $\beta=1$ this matrix is real.
+\end{itemize}
+
+\emph{Local laws and eigenvalue statistics.}
+Assume a matrix of Wigner type with variances $s_{ij}\le C/N$ and with moments that are bounded in terms of the variances. Assume also that, for some fixed $p>0$ and $L\ge1$, all entries of the $L$-th power of the matrix $(s_{ij})$ are at least $p/N$. This is called uniform primitivity, \cref{def:primitive-wigner-type}. An energy $\tau$ is in the bulk, \cref{def:qve-bulk-point}, if the average of the numbers $\operatorname{Im}m_i(\tau+i\eta)$ is at least a fixed positive constant for arbitrarily small $\eta>0$. If $L\ne1$, the energy must also stay a fixed distance from zero.
+The bounds hold with overwhelming probability for all dimensions $N\ge N_0$. The number $N_0$ may depend on the bounds for all moments. That finitely many of them suffice, as in the second paper, is not proved.
+\begin{itemize}
+\item \cref{thm:local-law-bulk-primitive}: for energies in the bulk and $\operatorname{Im}z\ge N^{-1+\gamma}$, the entries of $G(z)-\operatorname{diag}(m(z))$ are at most $N^\varepsilon(N\operatorname{Im}z)^{-1/2}$, and weighted averages of its diagonal are at most $N^\varepsilon(N\operatorname{Im}z)^{-1}$. This is for fixed $z$ and fixed weights, with a common $N_0$. By \cref{thm:local-law-bulk-uniform} the bounds hold for all such $z$ up to a fixed height at once.
+\item \cref{thm:local-law-linear-stable-entrywise} for the entries and \cref{thm:local-law-linear-stable-averaged} for the averages: the same errors, for bounded energies, without assuming that the variance matrix is primitive, if the equation is linearly stable on the vertical line above $z$. The variances are still at most $C/N$, and the moments are bounded relative to them. This is the entry point for other models; \cref{prop:linear-stable-criterion} is a criterion for the stability, and \cref{thm:local-law-bulk-shift} is the case of the bulk with a deterministic shift of the diagonal.
+\item \cref{thm:local-law-gap}: a local law for all energies, with an error that is explicit in terms of the density and of the size of nearby gaps in the support. It assumes that the solution is bounded. \cref{thm:local-law-whole-spectrum} needs this bound only above the energy in question, for $z$ in a bounded set.
+\item \cref{thm:no-eigenvalues-in-gap}: if the solution is bounded, there is no eigenvalue in a gap of the support, except very close to its ends.
+\item \cref{cor:rigidity-bulk-matrix}: in the bulk, each eigenvalue is within $N^{-1+\varepsilon}$ of its deterministic position, a quantile of the density of states, if the density is bounded below near this position.
+\item \cref{cor:delocalization-bulk-matrix}: no coordinate of a normalised eigenvector with eigenvalue in the bulk is larger than $N^{-1/2+\varepsilon}$.
+\item \cref{thm:rigidity-between-gaps}, \cref{thm:rigidity-extreme-edge} and \cref{thm:rigidity-internal-edge-margin}: rigidity of the eigenvalues up to the edges, if the solution is bounded. The error is $N^{-2/3+\varepsilon}$ at the two ends of the spectrum. Near an internal gap an eigenvalue may lie on either side. It is close to one of the two edges if $N^\gamma\min(N^{-3/5},\Delta^{-1/9}N^{-2/3})$ is smaller than a constant, where $\Delta$ is the length of the gap, capped at one. For $\gamma<3/5$ and large $N$ these are all gaps.
+\item \cref{thm:isotropic-local-law}: the local law for $\langle w,G(z)v\rangle$ with arbitrary deterministic vectors $v,w$ of length at most one. Consequently, \cref{thm:delocalization-directions}, no normalised eigenvector has a component larger than $N^{-1/2+\varepsilon}$ in a given direction, and, \cref{cor:delocalization-matrix}, all its coordinates are at most of this size. These estimates assume a bounded solution. \cref{thm:isotropic-local-law-in-gap} has a smaller error for energies in a gap, if $z$ is not too close to the support. In the bulk, \cref{thm:isotropic-bulk-primitive} assumes no bound for the solution.
+\item \cref{prop:bulk-universality-labels-both}: assume in addition the lower bounds of \cref{def:full-in-class}. All variances are then at least of order $1/N$, and in the complex case this holds for the off-diagonal entries in every real direction. Take an energy at which the density of states is bounded below, and the eigenvalue whose label corresponds to it. The gaps between this eigenvalue and the next $m$ eigenvalues, multiplied by $N$ and the density, have asymptotically the same joint law as the corresponding gaps at the centre of the GOE or GUE. For a smooth test function with compact support the difference of the expectations decays as a power of $N$.
+\item \cref{thm:edge-universality} and \cref{cor:tw-wigner}: assume the same lower bounds, and that the solution of the quadratic vector equation is bounded at the right edge, uniformly in $N$. Then the rescaled largest eigenvalues have asymptotically the same joint law as those of the GOE or GUE, and they converge to the Tracy--Widom law.
+\item \cref{lem:solution-bounded-equal-row-sums}: the solution is bounded if the variances are between $p/N$ and $C/N$ and have equal row sums, in particular for the GOE and GUE. Then \cref{cor:delocalization-equal-row-sums} and \cref{cor:rigidity-extreme-edge-equal-row-sums} need no hypothesis on the solution, and for row sums equal to one \cref{cor:local-law-semicircle} is the local law in the bulk with the semicircle distribution. For the right edge, \cref{thm:edge-of-concentration} gives a bound under a condition on the variances alone. \cref{thm:edge-outlier} shows that the bound cannot be omitted in \cref{thm:edge-universality}.
+\end{itemize}
+
+\section{How they depend on each other}\label{sec:overview-dependence}
+
+The diagonal entries of $G$ satisfy the quadratic vector equation up to a random error, which is defined in \cref{sec:qve-diagonal-error}. The other entries are estimated separately and are small.
+Each global or local law for matrices of Wigner type therefore needs two inputs: a bound for this error, which is a question of probability, and the stability of the equation, which is a question of analysis.
+For the global laws the imaginary part of $z$ is fixed. The error is then small on average over the indices, and the elementary stability in the mean of \cref{thm:qve-mean-stability} suffices.
+The local law in the bulk uses \cref{thm:qve-bulk-stability} and an improved bound for averages of the error, \cref{thm:fluctuation-averaging}.
+On the whole spectrum the linearised equation is almost singular where the density is small. There the equation is reduced to a cubic equation for one complex number, and the scalar theory of \cref{sec:part-cubic} applies. The same reduction, with \cref{sec:part-cubic-branch}, gives the results on the shape of the density.
+
+Bulk universality is proved in three steps.
+First, the local law shows that the eigenvalues of $H$ are regularly spaced on scales slightly above $N^{-1}$, \cref{thm:rigid-near-bulk}.
+Second, after a small independent Gaussian matrix has been added, the gaps of $H$ can be coupled with those of a Gaussian ensemble, \cref{thm:static-coupling}. This step uses that the eigenvectors of the perturbed matrix are spread out evenly, \cref{thm:weak-que}.
+Third, the added Gaussian part is removed by comparing smooth functions of eigenvalues with fixed labels, \cref{thm:label-comparison}.
+The second step does not follow the route of the literature, which analyses the relaxation of Dyson Brownian motion. Consequently \cref{sec:part-dyson-equation} is not needed for universality. Of \cref{sec:part-matrix-diffusion} only \cref{sec:eigenvalue-kernel} is used: by the invariance of the Gaussian ensembles, the law of the eigenvalues of $A+\sqrt t\,U$ depends on $A$ only through its eigenvalues. The third step uses the comparison of \cref{sec:dyson-comparison}.
+
+For the largest eigenvalues the same three steps are \cref{thm:measure-edge-rigid}, \cref{thm:edge-gaussian-divisible} and \cref{thm:right-edge-gaussian-comparison}. They need the theory of small densities, through \cref{sec:right-edge}. The Tracy--Widom limit for the Gaussian ensembles, \cref{thm:tw-gaussian}, uses none of this. Its proof goes through the tridiagonal matrices of \cref{sec:part-jacobi-airy}. \cref{cor:tw-wigner} combines the two.
+
+\section{Reading paths}\label{sec:overview-paths}
+
+A reader who is interested in random matrices can start with the definitions: matrices of Wigner type, \cref{sec:wigner-type}, the Green function, \cref{sec:green}, the quadratic vector equation, \cref{sec:qve-defs}, and the density of states, \cref{sec:qve-measure}. The paths on moments, Stieltjes transforms, local laws and universality assume them. The simplest results to look at next are the semicircle law, \cref{thm:semicircle-law-probability}, and the theorems of \cref{sec:part-generalized-wigner}, which have no hypothesis on the solution of the equation. The other paths do not need matrices of Wigner type, unless they say so. References to other results can be followed when they occur.
+
+\begin{itemize}
+\item \emph{Moments.} \cref{sec:moment-convergence}, \cref{sec:power-walks} and \cref{sec:power-decomposition} for the tools; \cref{sec:qve-moments} and \cref{sec:moment-trees} for the limiting moments; then \cref{sec:part-moment-method}, which contains the laws for the moments, \cref{thm:entrywise-power-law} and \cref{thm:trace-moment-law}. This is the most elementary path.
+\item \emph{Stieltjes transforms.} \cref{sec:part-stieltjes} up to weak convergence; the equation and its solution in \cref{sec:qve-defs}, \cref{sec:qve-existence} and \cref{sec:qve-measure}; then \cref{sec:part-global-law}, which ends with the semicircle law and matrices with a variance profile.
+\item \emph{Deterministic equivalents.} \cref{sec:model-covariance}, \cref{sec:silverstein} and \cref{sec:marchenko-pastur}; then \cref{chap:deterministic-equivalents}, which leads to the Marchenko--Pastur law and to ridge regression. Wigner-type matrices are not needed on this path.
+\item \emph{The quadratic vector equation.} \cref{sec:part-qve} and \cref{sec:part-qve-boundedness} for the solution and its bounds; \cref{sec:part-operator} and \cref{sec:part-qve-stability} for stability and regularity; \cref{sec:part-cubic}, \cref{sec:part-small-density}, \cref{sec:part-cubic-branch} and \cref{sec:part-shape} for the places where the density is small. No probability is needed.
+\item \emph{Local laws.} \cref{sec:stoch-dom} and \cref{sec:largedeviation} for the probabilistic language; \cref{sec:minors} and \cref{sec:schur} for the algebra; \cref{sec:qve-stability} for the stability; then \cref{sec:part-local-law}. Continue with \cref{sec:part-local-law-whole} after \cref{sec:part-small-density} and \cref{sec:part-shape}, and with \cref{sec:part-isotropic-law} for eigenvectors.
+\item \emph{Dyson Brownian motion.} \cref{sec:additive-noise,sec:one-step,sec:telescoping,sec:kolmogorov-chentsov,sec:real-brownian,sec:brownian-motion}, then \cref{sec:part-dyson-equation} for the existence; \cref{sec:weyl}, \cref{sec:gaussian-ensemble} and \cref{sec:part-matrix-diffusion} for the relation to eigenvalues.
+\item \emph{Universality.} First the path on local laws in the bulk. Then \cref{sec:part-gaussian} for the Gaussian calculus, and the sections of \cref{chap:universality} in order. A reader who wants the structure of the argument first can start with \cref{sec:part-bulk-universality} and go backwards. For the largest eigenvalues, read \cref{sec:right-edge} and \cref{sec:part-local-law-whole}, which use \cref{sec:part-small-density} and \cref{sec:part-shape}, and then \cref{sec:universality-at-the-edge}.
+\item \emph{The Tracy--Widom limit.} \cref{sec:part-airy} and \cref{sec:part-jacobi-airy} for the limit of tridiagonal matrices, \cref{sec:tracy-widom-law} for the law, then \cref{sec:part-tracy-widom}. For the Gaussian ensembles this path does not use the quadratic vector equation. For matrices of Wigner type it needs \cref{sec:universality-at-the-edge}.
+\end{itemize}
+
+\section{What is not treated}\label{sec:overview-limits}
+
+Other areas of probability, for example stochastic integration, empirical processes and large deviation principles, are not part of this version. Within random matrix theory, universality is proved in the bulk and for the largest eigenvalues, not at internal edges of the density of states. In the bulk the gaps are compared with those of the GOE and GUE, and their limiting law is not derived. The Tracy--Widom laws are defined through the stochastic Airy operator; the formulas with the Painlev\'e function and with the Airy kernel are not derived. The entries on and above the diagonal are independent, so the matrix Dyson equation for correlated entries is not part of this text. The local laws outside the bulk, rigidity and universality are for matrices without a deterministic shift of the diagonal. The file \texttt{docs/RMT/limitations.md} of the library has the complete list, with the differences from the statements in the literature.
+
+\chapter{Analysis}\label{chap:analysis}
+This chapter collects results of real and complex analysis that do not mention random matrices. The main topic is the Stieltjes transform of a measure on the real line, because the empirical distribution of the eigenvalues of a matrix is studied through its Stieltjes transform. The second topic is a cubic equation with small coefficients, which describes the quadratic vector equation where the density is small. The chapter also contains the notions of convergence used for random measures, \cref{sec:part-measures}, and the deterministic part of the theory of the stochastic Airy operator, \cref{sec:part-airy}.
+
+\section{Preliminaries}\label{sec:part-preliminaries}
+The results of this section are elementary and are used in several chapters. A reader can skip the section and return to it when a result is cited.
+
+\subsection{The Cauchy--Schwarz inequality}\label{sec:cauchy-schwarz}
+\inputleanmodule{ProbLib.Analysis.CauchySchwarz}
+
+\subsection{Jensen's inequality}\label{sec:jensen}
+\inputleanmodule{ProbLib.Analysis.Jensen}
+
+\subsection{Averages of products}\label{sec:average-products}
+\inputleanmodule{ProbLib.Analysis.Average}
+
+\subsection{Integrals of holomorphic families}\label{sec:holomorphic-integral}
+An integral of holomorphic functions is holomorphic in the parameter if the functions are locally bounded, uniformly in the integration variable. No assumption on derivatives is needed, since Cauchy's estimate bounds them.
+\inputleanmodule{ProbLib.Analysis.HolomorphicIntegral}
+
+\subsection{The rate of a difference quotient}\label{sec:difference-quotient}
+\inputleanmodule{ProbLib.Analysis.DifferenceQuotient}
+
+\subsection{The hyperbolic gap}\label{sec:hyperbolic-gap}
+The number $|z-w|^2/(\operatorname{Im}z\operatorname{Im}w)$ is a monotone function of the hyperbolic distance of two points of the upper half-plane. The maps that occur in fixed point equations for Stieltjes transforms do not increase it. It is used to prove that such equations have only one solution.
+\inputleanmodule{ProbLib.Analysis.HyperbolicGap}
+
+\subsection{Bounds for norms}\label{sec:lp-norm-bound}
+\inputleanmodule{ProbLib.Analysis.LpNormBound}
+
+\subsection{Square-integrable functions}\label{sec:l2-norm}
+\inputleanmodule{ProbLib.Analysis.L2Norm}
+
+\subsection{Moments of compactly supported measures}\label{sec:compact-moments}
+\inputleanmodule{ProbLib.Analysis.CompactMoments}
+
+\subsection{Averages over a grid}\label{sec:grid-average}
+\inputleanmodule{ProbLib.Analysis.GridAverage}
+
+\subsection{Integrals over fibres}\label{sec:fiber-integral}
+\inputleanmodule{ProbLib.Analysis.FiberIntegral}
+
+\subsection{Comparison of powers}\label{sec:power-scales}
+Local laws contain factors $N^\varepsilon$ with small exponents. This subsection records that a smaller power of a large number is negligible against a larger one, and that an interval has a grid of small step with a controlled number of points.
+\inputleanmodule{ProbLib.Analysis.PowerScales}
+
+\subsection{Taylor expansions with uniform remainder}\label{sec:taylor-bound}
+\inputleanmodule{ProbLib.Analysis.TaylorBound}
+
+\subsection{Holomorphic continuation of implicit functions}\label{sec:implicit-continuation}
+\inputleanmodule{ProbLib.Analysis.ImplicitContinuation}
+
+\subsection{Holomorphic functions on the real line}\label{sec:holomorphic-restriction}
+\inputleanmodule{ProbLib.Analysis.HolomorphicRestriction}
+
+\subsection{Boundary limits along a dense range}\label{sec:dense-range}
+\inputleanmodule{ProbLib.Analysis.DenseRange}
+
+\subsection{Continuity arguments}\label{sec:continuity-argument}
+A continuous family of functions that starts at zero, and whose norm is never between $b$ and $2b$, stays below $b$. This argument turns an estimate that needs an a priori bound into one without it.
+\inputleanmodule{ProbLib.Analysis.ContinuityArgument}
+
+\subsection{A smooth step}\label{sec:smooth-step}
+\inputleanmodule{ProbLib.Analysis.SmoothStep}
+
+\subsection{Smooth approximation of Lipschitz functions}\label{sec:mollification}
+\inputleanmodule{ProbLib.Analysis.Mollification}
+
+\subsection{Derivatives of quadratic expressions}\label{sec:quadratic-derivative}
+\inputleanmodule{ProbLib.Analysis.QuadraticDerivative}
+
+\subsection{Derivatives of resolvent families}\label{sec:resolvent-family}
+Let $G(x)$ be the resolvent of an operator that depends linearly on a parameter $x$. This subsection computes derivatives in $x$ of $G$ and of integrals of traces of $G$ along a vertical line. In such an integral the derivative depends only on the resolvents at the two end points.
+\inputleanmodule{ProbLib.Analysis.ResolventFamily}
+
+\subsection{Bounded measurable functions}\label{sec:bounded-measurable}
+\inputleanmodule{ProbLib.Analysis.BoundedMeasurable}
+
+\subsection{Suprema over compact spaces}\label{sec:finite-approximation}
+Comparison inequalities for Gaussian vectors are proved for finite index sets. This subsection passes from finite sets to the unit sphere.
+\inputleanmodule{ProbLib.Analysis.FiniteApproximation}
+
+\section{Stieltjes transforms}\label{sec:part-stieltjes}
+The Stieltjes transform of a finite measure $\mu$ on the real line is $m(z)=\int\frac{\mu(dx)}{x-z}$ for $z$ in the upper half-plane. It determines the measure, \cref{cor:stieltjes-unique}, and the pointwise convergence of transforms gives weak convergence of measures, \cref{thm:stieltjes-convergence}. The later subsections are quantitative: they recover the density, the distribution function and the mass of short intervals from the transform close to the real line. These estimates turn a local law for the Green function into statements on eigenvalues.
+
+\subsection{Definition and bounds}\label{sec:stieltjes-basic}
+\inputleanmodule{ProbLib.Analysis.Stieltjes.Basic}
+
+\subsection{Inversion}\label{sec:stieltjes-inversion}
+\inputleanmodule{ProbLib.Analysis.Stieltjes.Inversion}
+
+\subsection{Uniqueness}\label{sec:stieltjes-uniqueness}
+\inputleanmodule{ProbLib.Analysis.Stieltjes.Uniqueness}
+
+\subsection{Representation}\label{sec:stieltjes-representation}
+\inputleanmodule{ProbLib.Analysis.Stieltjes.Representation}
+
+\subsection{Images under the square map}\label{sec:stieltjes-square}
+\inputleanmodule{ProbLib.Analysis.Stieltjes.Square}
+
+\subsection{Expansion at infinity}\label{sec:stieltjes-moments}
+\inputleanmodule{ProbLib.Analysis.Stieltjes.Moments}
+
+\subsection{Weak convergence}\label{sec:stieltjes-convergence}
+\inputleanmodule{ProbLib.Analysis.Stieltjes.Convergence}
+
+\subsection{Boundary values and densities}\label{sec:stieltjes-boundary}
+\inputleanmodule{ProbLib.Analysis.Stieltjes.Boundary}
+
+\subsection{H\"older densities}\label{sec:stieltjes-holder}
+\inputleanmodule{ProbLib.Analysis.Stieltjes.Holder}
+
+\subsection{Lower bounds from the density}\label{sec:stieltjes-density-bound}
+\inputleanmodule{ProbLib.Analysis.Stieltjes.DensityBound}
+
+\subsection{Distribution functions from a vertical line}\label{sec:stieltjes-vertical-bound}
+\inputleanmodule{ProbLib.Analysis.Stieltjes.VerticalBound}
+
+\subsection{Integrals along a vertical line}\label{sec:stieltjes-vertical}
+The distribution function of $\mu$ at a real point $E$ can be computed from $\operatorname{Re}m$ on the vertical line above $E$ alone. Later this gives the number of eigenvalues below $E$ without information on other energies.
+\inputleanmodule{ProbLib.Analysis.Stieltjes.VerticalLine}
+
+\subsection{Regular point configurations}\label{sec:regular-data}
+Real numbers $V_1,\dots,V_N$ are called regular near a point down to a scale $\ell$ if every interval near that point of length at least $\ell$ contains a proportion of them that is comparable to its length. This is the only property of the initial matrix that \cref{sec:part-deformed} and \cref{sec:part-weak-que} need when a small Gaussian matrix is added to it.
+\inputleanmodule{ProbLib.Analysis.Stieltjes.RegularData}
+
+\subsection{The mass of short intervals}\label{sec:stieltjes-interval-mass}
+\inputleanmodule{ProbLib.Analysis.Stieltjes.IntervalMass}
+
+\subsection{Pairing along a horizontal line}\label{sec:stieltjes-pairing}
+This subsection supports the next one. For a holomorphic function $F$ and a test function $f$ it studies $\int f(x)F(x+iy)\,dx$ as a function of the height $y$.
+\inputleanmodule{ProbLib.Analysis.Stieltjes.HorizontalPairing}
+
+\subsection{Comparison of two measures}\label{sec:stieltjes-comparison}
+\inputleanmodule{ProbLib.Analysis.Stieltjes.Comparison}
+
+\subsection{The transform outside the support}\label{sec:stieltjes-exterior}
+To the right of the support the transform is a smooth function of a real variable. This subsection computes its derivative and compares its value with the transform at a point above the real line.
+\inputleanmodule{ProbLib.Analysis.Stieltjes.ExteriorComparison}
+\inputleanmodule{ProbLib.Analysis.Stieltjes.ExteriorReal}
+
+\section{Scalar cubic equations}\label{sec:part-cubic}
+Where the density of states is small, the quadratic vector equation reduces to a perturbed cubic equation $\Theta^3+p_2\Theta^2+p_1\Theta=\text{error}$ for one complex number $\Theta$. This section treats this scalar equation: its roots, the shape of the imaginary part of the root, and the size of $\Theta$ in terms of the error. The bounds are uniform in the coefficients, which may tend to zero.
+
+\subsection{Cube roots}\label{sec:cube-root}
+\inputleanmodule{ProbLib.Analysis.Cubic.CubeRoot}
+
+\subsection{Shape functions}\label{sec:cubic-shape}
+A density that is governed by a cubic equation has one of two shapes where it is small. The first describes an edge next to a gap in the support, and the second a small positive minimum. Both are explicit algebraic functions. They look like a square root, respectively a parabola, near the origin, and like a cube root far away.
+\inputleanmodule{ProbLib.Analysis.Cubic.Shape}
+
+\subsection{Asymptotics of the shape functions}\label{sec:cubic-shapeasymptotics}
+\inputleanmodule{ProbLib.Analysis.Cubic.ShapeAsymptotics}
+
+\subsection{Explicit roots of the model equations}\label{sec:cubic-model-root}
+\inputleanmodule{ProbLib.Analysis.Cubic.ModelRoot}
+
+\subsection{Stability of cubic inequalities}\label{sec:cubic-stability}
+\inputleanmodule{ProbLib.Analysis.Cubic.Stability}
+
+\subsection{Error scales for the cubic}\label{sec:cubic-error-scale}
+Depending on the size of $\Theta$, the linear, the quadratic or the cubic term dominates the equation. This subsection computes the resulting bound for $\Theta$ when the right-hand side has the form that occurs in the local law.
+\inputleanmodule{ProbLib.Analysis.Cubic.ErrorScale}
+
+\subsection{Error bounds for the cubic}\label{sec:cubic-error-bound}
+\inputleanmodule{ProbLib.Analysis.Cubic.ErrorBound}
+
+\subsection{Normal form of a perturbed cubic}\label{sec:cubic-normalization}
+The cubic equation that comes from the quadratic vector equation has a leading coefficient that can vanish. The equation is rewritten here so that the leading coefficient is one and the sizes of the other two coefficients are known.
+\inputleanmodule{ProbLib.Analysis.Cubic.Normalization}
+
+\section{Branches of a perturbed cubic equation}\label{sec:part-cubic-branch}
+A cubic branch, \cref{def:cubic-branch}, is a continuous function $\Theta(w)$ on a half-disc that solves a cubic equation with right side $-cw$ up to an error. The increment of the solution of the quadratic vector equation near a point of small density is of this form. This section describes the imaginary part of such a function: its size, and its shape near an edge, \cref{thm:cubic-branch-shape-edge}, and near a small minimum, \cref{prop:cubic-minimum-increment}. No other property of the quadratic vector equation is used.
+
+\subsection{Branches of a perturbed cubic}\label{sec:shape-branch}
+\inputleanmodule{ProbLib.Analysis.Cubic.Branch}
+
+\subsection{The size of the density near an edge}\label{sec:edge-shape}
+\inputleanmodule{ProbLib.Analysis.Cubic.EdgeSize}
+
+\subsection{The branch at an edge}\label{sec:shape-edge-branch}
+\inputleanmodule{ProbLib.Analysis.Cubic.EdgeBranch}
+
+\subsection{The cone at every small point}\label{sec:cone-branch}
+This subsection bounds the imaginary part of the solution of the cubic equation from below. A solution that is not almost real at one point cannot become almost real in a certain connected region, so the bound follows by continuity.
+\inputleanmodule{ProbLib.Analysis.Cubic.ConeBranch}
+
+\subsection{Square-root behaviour of the component}\label{sec:square-root}
+\inputleanmodule{ProbLib.Analysis.Cubic.SquareRootBranch}
+
+\subsection{The response to a small change of the parameter}\label{sec:branch-linear-response}
+If the base value of a branch is positive and the coefficient $\sigma$ is not too small, the imaginary part increases in the direction of the sign of $\sigma$.
+\inputleanmodule{ProbLib.Analysis.Cubic.LinearResponse}
+
+\subsection{The shape of a branch near a small minimum}\label{sec:minimum-branch-shape}
+\inputleanmodule{ProbLib.Analysis.Cubic.MinimumBranchShape}
+
+\subsection{The shape of a branch at an edge}\label{sec:edge-branch-shape}
+\inputleanmodule{ProbLib.Analysis.Cubic.EdgeBranchShape}
+
+\section{Convergence of measures}\label{sec:part-measures}
+This section contains the notions of convergence in which the global laws are stated. The central one is \cref{def:weakly-asymptotic}: two families of random measures are weakly asymptotic if the integrals of every bounded continuous function differ by a quantity that tends to zero in probability. Neither family has to converge. This is needed because the density of states depends on the dimension.
+
+\subsection{Convergence of moments}\label{sec:moment-convergence}
+\inputleanmodule{ProbLib.Probability.MomentConvergence}
+
+\subsection{The semicircle distribution}\label{sec:semicircle}
+\inputleanmodule{ProbLib.Probability.Semicircle}
+
+\subsection{Vanishing in probability}\label{sec:vanish-in-probability}
+\inputleanmodule{ProbLib.Probability.VanishInProbability}
+
+\subsection{Asymptotic equality of measures}\label{sec:weakly-asymptotic}
+\inputleanmodule{ProbLib.Probability.WeaklyAsymptotic.Basic}
+
+\subsection{Asymptotic equality from Stieltjes transforms}\label{sec:spectral-convergence}
+\inputleanmodule{ProbLib.Probability.WeaklyAsymptotic.Stieltjes}
+
+\section{The stochastic Airy form}\label{sec:part-airy}
+For a continuous path $Y$ on the half-line consider the quadratic form $\int_0^\infty(f'^2+xf^2-2Yff')\,dx$ on functions with $f(0)=0$. If $Y$ is a multiple of a Brownian path, this is the form of the stochastic Airy operator, where the product with white noise has been integrated by parts. The path is fixed in this section, and no probability is needed. The levels of the form are defined by the variational principle on piecewise linear functions.
+
+\subsection{The form and its levels}\label{sec:airy-defs}
+\inputleanmodule{ProbLib.Analysis.Airy.Defs}
+
+\subsection{Piecewise linear functions}\label{sec:airy-polygon}
+\inputleanmodule{ProbLib.Analysis.Airy.Polygon}
+\inputleanmodule{ProbLib.Analysis.Airy.Grid}
+\inputleanmodule{ProbLib.Analysis.Airy.Forms}
+
+\subsection{The noise is small compared with the form}\label{sec:airy-noise}
+If the oscillations of the path grow slowly, the noise term is bounded by a small multiple of the other two terms plus a multiple of the mass. Hence the levels are finite.
+\inputleanmodule{ProbLib.Analysis.Airy.Noise}
+
+\subsection{Smooth functions}\label{sec:airy-smooth}
+\inputleanmodule{ProbLib.Analysis.Airy.Approximation}
+\inputleanmodule{ProbLib.Analysis.Airy.SmoothCore}
+
+\subsection{Order and measurability of the levels}\label{sec:airy-levels}
+\inputleanmodule{ProbLib.Analysis.Airy.Levels}
+
+\chapter{Kernels and positive operators}\label{chap:kernels-operators}
+The quadratic vector equation contains a linear operator with non-negative coefficients, and its stability depends on the spectral gap of such an operator. This chapter treats these operators on a general measurable space, so that matrices of every dimension are covered with the same constants.
+
+\section{Kernels}\label{sec:part-kernels}
+A kernel assigns to each point $x$ a measure $\kappa_x$. A matrix with non-negative entries is an example, \cref{sec:matrix-kernel}. The most important condition is uniform primitivity, \cref{def:kernel-uniformly-primitive}: some power of the kernel is bounded below by a multiple of a fixed measure. It replaces the assumption that all variances are bounded below, and allows many entries of the random matrix to be zero.
+
+\subsection{The kernel of a matrix}\label{sec:matrix-kernel}
+\inputleanmodule{ProbLib.Probability.Kernel.Matrix}
+
+\subsection{Row masses}\label{sec:kernel-bound}
+\inputleanmodule{ProbLib.Probability.Kernel.Bound}
+
+\subsection{Uniform primitivity}\label{sec:uniformly-primitive}
+\inputleanmodule{ProbLib.Probability.Kernel.UniformlyPrimitive}
+
+\subsection{Contraction under a minorisation}\label{sec:doeblin}
+If two probability measures dominate a common multiple of a third one, then the integrals of a function with respect to them differ by less than its oscillation, with an explicit factor. This is Doeblin's condition from the theory of Markov chains.
+\inputleanmodule{ProbLib.Probability.Kernel.Doeblin}
+
+\subsection{Reversible kernels}\label{sec:reversible}
+\inputleanmodule{ProbLib.Probability.Kernel.Reversible}
+
+\subsection{Reversible matrix kernels}\label{sec:matrix-reversible}
+\inputleanmodule{ProbLib.Probability.Kernel.MatrixReversible}
+
+\subsection{Sub-Markov kernels}\label{sec:sub-markov}
+\inputleanmodule{ProbLib.Probability.Kernel.SubMarkov}
+
+\subsection{Integrability against a kernel}\label{sec:kernel-integrable}
+\inputleanmodule{ProbLib.Probability.Kernel.Integrable}
+
+\section{Positive integral operators}\label{sec:part-operator}
+This section concerns integral operators with a non-negative symmetric kernel function on $L^2$. \cref{thm:perron-kernel} gives a positive eigenfunction for the largest eigenvalue, bounded from above and from below, and \cref{thm:gap-primitive-kernel} gives a spectral gap. All constants are explicit in terms of the bounds of the kernel function. Compactness is not used for the gap.
+
+\subsection{Integral operators}\label{sec:operator-basic}
+\inputleanmodule{ProbLib.Operator.Basic}
+
+\subsection{Symmetric operators}\label{sec:operator-symmetric}
+\inputleanmodule{ProbLib.Operator.Symmetric}
+
+\subsection{The Schur test}\label{sec:operator-schurtest}
+\inputleanmodule{ProbLib.Operator.SchurTest}
+
+\subsection{Operators on bounded measurable functions}\label{sec:operator-bounded-measurable}
+\inputleanmodule{ProbLib.Operator.BoundedMeasurable}
+
+\subsection{Hilbert--Schmidt operators}\label{sec:operator-hilbertschmidt}
+\inputleanmodule{ProbLib.Operator.HilbertSchmidt}
+
+\subsection{The spectral gap}\label{sec:operator-spectralgap}
+\inputleanmodule{ProbLib.Operator.SpectralGap}
+
+\subsection{Contractions with a spectral gap}\label{sec:operator-contractive-gap}
+The bound for the inverse with an explicit dependence on the row norms of the kernel. It is used where the solution has no uniform bound.
+\inputleanmodule{ProbLib.Operator.ContractiveGap}
+
+\subsection{Perron eigenfunctions}\label{sec:operator-perron}
+\inputleanmodule{ProbLib.Operator.Perron}
+
+\subsection{Inverses near a unitary}\label{sec:operator-inverse}
+Let $U$ be unitary and let $T$ be symmetric with a simple largest eigenvalue. This subsection bounds the inverse of $U-T$ by the spectral gap of $T$ and by one number that measures how $U$ acts on the eigenvector. The linearised quadratic vector equation has this form.
+\inputleanmodule{ProbLib.Operator.Inverse}
+
+\subsection{From square integrable to bounded functions}\label{sec:operator-transfer}
+Spectral arguments give bounds in $L^2$, but the theorems on random matrices need bounds for every index. If the rows of the kernel function are bounded in $L^2$, bounds for solutions of a linear equation pass from $L^2$ to the supremum norm.
+\inputleanmodule{ProbLib.Operator.Transfer}
+
+\chapter{Hermitian and non-negative matrices}\label{chap:matrices}
+This chapter contains the linear algebra of a single deterministic matrix: ordered eigenvalues and their perturbation, the Green function and its minors, and a class of non-negative matrices. Real symmetric matrices are treated as complex Hermitian matrices with real entries.
+
+\section{Norms and traces of matrices}\label{sec:part-matrix-norm}
+
+This section compares the operator norm, the Hilbert--Schmidt norm and the trace norm, and expresses traces of powers as sums over walks. The walks are the input of the moment method.
+
+\subsection{Entries and the operator norm}\label{sec:norm-trace}
+\inputleanmodule{ProbLib.LinearAlgebra.OperatorNorm}
+
+\subsection{The Hilbert--Schmidt norm}\label{sec:hilbert-schmidt-matrix}
+\inputleanmodule{ProbLib.LinearAlgebra.HilbertSchmidt}
+
+\subsection{The trace norm}\label{sec:trace-norm}
+\inputleanmodule{ProbLib.LinearAlgebra.TraceNorm}
+
+\subsection{Real matrices as complex matrices}\label{sec:matrix-to-complex}
+\inputleanmodule{ProbLib.LinearAlgebra.ToComplex}
+
+\subsection{Hermitian matrices with one entry}\label{sec:hermitian-single}
+\inputleanmodule{ProbLib.LinearAlgebra.HermitianSingle}
+
+\subsection{Nets and the operator norm}\label{sec:epsilon-net}
+\inputleanmodule{ProbLib.LinearAlgebra.EpsilonNet}
+
+\subsection{Trace of a function of a matrix}\label{sec:trace-cfc}
+\inputleanmodule{ProbLib.LinearAlgebra.Trace}
+
+\subsection{Inverses of positive definite matrices}\label{sec:posdef-inverse}
+\inputleanmodule{ProbLib.LinearAlgebra.PosDefInverse}
+
+\subsection{Power sums of a vector}\label{sec:power-sum}
+\inputleanmodule{ProbLib.LinearAlgebra.PowerSum}
+
+\subsection{Powers and an erased index}\label{sec:power-decomposition}
+An entry of $A^k$ is a sum over walks of length $k$. A walk that starts at $i$ is cut at its last visit to $i$. This gives formulas in terms of the row $i$ and of the powers of the matrix without the index $i$, which are independent of each other if $A$ is a random matrix with independent entries.
+\inputleanmodule{ProbLib.LinearAlgebra.PowerDecomposition}
+
+\subsection{Mixed differences}\label{sec:mixed-difference}
+The difference of a function of a set $V$ in the direction $j$ compares its values at $V$ and at $V\cup\{j\}$. For random matrices $V$ is a set of removed indices, and mixed differences in several directions measure how strongly a quantity depends on several rows at once.
+\inputleanmodule{ProbLib.LinearAlgebra.MixedDifference}
+
+\subsection{Powers as sums over walks}\label{sec:power-walks}
+\inputleanmodule{ProbLib.LinearAlgebra.PowerWalks}
+
+\subsection{The norm and traces of powers}\label{sec:norm-trace-power}
+\inputleanmodule{ProbLib.LinearAlgebra.NormTracePower}
+
+\section{Eigenvalues of Hermitian matrices}\label{sec:part-hermitian}
+The eigenvalues of a Hermitian matrix are listed in decreasing order, starting with the label $0$, \cref{def:sorted-eigenvalues}. The section has the variational formula \cref{thm:courant-fischer-max-min}, the inequalities of Weyl and of Hoffman and Wielandt, \cref{thm:weyl-perturbation} and \cref{thm:hoffman-wielandt}, and the derivative of an eigenvalue along a path of matrices, \cref{thm:hellmann-feynman}. No assumption that the eigenvalues are simple is made.
+
+\subsection{Variational principles}\label{sec:courant-fischer}
+\inputleanmodule{ProbLib.LinearAlgebra.CourantFischer}
+
+\subsection{Counting eigenvalues}\label{sec:eigenvalue-count}
+\inputleanmodule{ProbLib.LinearAlgebra.EigenvalueCount}
+
+\subsection{Perturbation of eigenvalues}\label{sec:weyl}
+\inputleanmodule{ProbLib.LinearAlgebra.Weyl}
+
+\subsection{Singular values}\label{sec:singular-values}
+The singular values of $A$ are the square roots of the eigenvalues of $A^*A$ in decreasing order, extended by zeros. With $n\ge1$ columns the first is $\|A\|$ and the last of the $n$ values is $\inf_{\|x\|=1}\|Ax\|$. With no columns the norm and the empty infimum are zero. Each label is $1$-Lipschitz in operator norm by \cref{cor:matrix-singular-values-lipschitz}.
+\inputleanmodule{ProbLib.LinearAlgebra.SingularValues}
+
+\subsection{Perturbation of eigenvectors}\label{sec:davis-kahan}
+Let $P_A,P_B$ be spectral projections of Hermitian matrices $A,B$. Suppose the eigenvalues selected by $P_A$ lie within distance $r$ of $c$ and all eigenvalues of $B$ omitted by $P_B$ have distance at least $r+\delta$ from $c$, where $\delta>0$. Then \cref{thm:davis-kahan-matrix} gives the one-sided bound $\|P_A(1-P_B)\|\le\|A-B\|/\delta$. For a single eigenvector with a fixed label, \cref{cor:davis-kahan-eigenvector-matrix} uses a gap in $A$ alone.
+\inputleanmodule{ProbLib.LinearAlgebra.DavisKahan}
+
+\subsection{Diagonal matrices and ordered eigenvalues}\label{sec:spectrum-diagonal}
+\inputleanmodule{ProbLib.LinearAlgebra.SpectrumDiagonal}
+
+\subsection{Shifts and multiples of a matrix}\label{sec:affine-spectrum}
+\inputleanmodule{ProbLib.LinearAlgebra.AffineSpectrum}
+
+\subsection{Perturbation of a diagonal matrix}\label{sec:diagonal-perturbation}
+\inputleanmodule{ProbLib.LinearAlgebra.DiagonalPerturbation}
+
+\subsection{Matrices with large diagonal entries}\label{sec:large-diagonal}
+If some diagonal entries of a matrix are very large, positive or negative, the remaining block has almost the same eigenvalues as the matrix, with shifted labels. In this way an eigenvalue can be given a prescribed label.
+\inputleanmodule{ProbLib.LinearAlgebra.LargeDiagonal}
+
+\subsection{Derivatives of eigenvalues}\label{sec:hellmann-feynman}
+\inputleanmodule{ProbLib.LinearAlgebra.HellmannFeynman}
+
+\subsection{Eigenvalues along a path of matrices}\label{sec:eigenvalue-path}
+The formula for the derivative is integrated along a path $D_\nu+X$, where $X$ is a random Hermitian matrix. No property of the law of $X$ is used.
+\inputleanmodule{ProbLib.LinearAlgebra.EigenvaluePath}
+
+\subsection{Inertia}\label{sec:inertia}
+The inertia of a Hermitian matrix consists of the numbers of its negative, zero and positive eigenvalues. It is invariant under congruence and additive for a block and its Schur complement, \cref{thm:haynsworth}.
+\inputleanmodule{ProbLib.LinearAlgebra.Inertia}
+
+\subsection{Lieb's concavity theorem}\label{sec:lieb}
+\inputleanmodule{ProbLib.LinearAlgebra.Lieb}
+
+\section{Resolvents of Hermitian matrices}\label{sec:part-resolvent}
+The Green function of a Hermitian matrix $H$ is $G(z)=(H-z)^{-1}$, \cref{def:green-function}. The two identities behind most estimates are the Ward identity, \cref{thm:ward}, which gives the square sum of a row of $G$, and the Schur complement formula, \cref{thm:schur}, which expresses a diagonal entry of $G$ by the minor without the corresponding index.
+
+\subsection{The Green function}\label{sec:green}
+\inputleanmodule{ProbLib.LinearAlgebra.Resolvent.Basic}
+
+\subsection{The Ward identity}\label{sec:ward}
+\inputleanmodule{ProbLib.LinearAlgebra.Resolvent.Ward}
+
+\subsection{Minors}\label{sec:minors}
+A minor is the matrix without the rows and columns of a set of indices. \cref{thm:green-minor-update} describes how the Green function changes when one more index is removed.
+\inputleanmodule{ProbLib.LinearAlgebra.Resolvent.Minor}
+
+\subsection{The Schur complement formula}\label{sec:schur}
+\inputleanmodule{ProbLib.LinearAlgebra.Resolvent.Schur}
+
+\subsection{Perturbation}\label{sec:green-perturbation}
+\inputleanmodule{ProbLib.LinearAlgebra.Resolvent.Perturbation}
+
+\subsection{Quadratic forms of the Green function}\label{sec:resolvent-form}
+\inputleanmodule{ProbLib.LinearAlgebra.Resolvent.Form}
+
+\subsection{Smoothness of the Green function}\label{sec:resolvent-smooth}
+\inputleanmodule{ProbLib.LinearAlgebra.Resolvent.Smooth}
+
+\subsection{Resolvents of positive semidefinite matrices}\label{sec:resolvent-psd}
+\inputleanmodule{ProbLib.LinearAlgebra.Resolvent.PosSemidef}
+
+\subsection{Nearly diagonal Green functions}\label{sec:near-diagonal}
+The local laws are proved on the event that the diagonal entries of the Green function are bounded from above and from below and that the other entries are small. This property survives the removal of a bounded number of indices.
+\inputleanmodule{ProbLib.LinearAlgebra.Resolvent.NearDiagonal}
+
+\subsection{Mixed differences of Green functions}\label{sec:resolvent-mixed-difference}
+\inputleanmodule{ProbLib.LinearAlgebra.Resolvent.MixedDifference}
+
+\subsection{Measurability}\label{sec:green-measurable}
+\inputleanmodule{ProbLib.LinearAlgebra.Resolvent.Measurable}
+
+\subsection{Eigenvectors}\label{sec:green-eigenvector}
+\inputleanmodule{ProbLib.LinearAlgebra.Resolvent.Eigenvector}
+
+\subsection{Jacobi matrices}\label{sec:jacobi}
+\inputleanmodule{ProbLib.LinearAlgebra.Jacobi}
+
+\subsection{Rotating a vector to a coordinate axis}\label{sec:column-rotation}
+\inputleanmodule{ProbLib.LinearAlgebra.ColumnRotation}
+
+\section{Non-negative matrices}\label{sec:part-nonneg-matrix}
+The variances of the entries of a random matrix form a matrix with non-negative entries. The local laws assume that it is flat: its entries are at most a constant divided by the dimension. A square matrix with non-negative entries is fully indecomposable if it has no large rectangular block of zeros. Unlike irreducibility, this property does not change when rows and columns are permuted independently. It occurs in a sufficient condition for the solution of the quadratic vector equation to be bounded near zero.
+
+\subsection{Flat matrices}\label{sec:flat-matrix}
+\inputleanmodule{ProbLib.LinearAlgebra.FlatMatrix}
+
+\subsection{Fully indecomposable matrices}\label{sec:fully-indecomposable}
+\inputleanmodule{ProbLib.LinearAlgebra.FullyIndecomposable}
+
+\subsection{Scaling to doubly stochastic matrices}\label{sec:matrix-scaling}
+Sinkhorn's theorem: the matrices with exactly one scaling to a doubly stochastic matrix are the fully indecomposable ones. For symmetric irreducible matrices this is also equivalent to scalability of all nearby symmetric matrices with non-negative entries.
+\inputleanmodule{ProbLib.LinearAlgebra.Scaling}
+
+\section{Jacobi matrices at the edge of the spectrum}\label{sec:part-jacobi-airy}
+Let $J$ be a tridiagonal matrix of size $N$ whose entries beside the diagonal differ from $\sqrt{1-i/N}$ by at most $N^{-1/6}$. A vector is read as a piecewise linear function on a grid of width $N^{-1/3}$. Then $N^{2/3}(2-J)$ becomes the Airy form of \cref{sec:part-airy}, where the path is given by partial sums of the deviations of the entries. If these partial sums converge locally uniformly to a continuous path and their oscillations satisfy a common growth bound, \cref{def:tw-controlled}, the rescaled largest eigenvalues converge, \cref{lem:tw-deterministic}. The statement is deterministic.
+
+\subsection{Partial sums and rescaled eigenvalues}\label{sec:jacobi-airy-defs}
+\inputleanmodule{ProbLib.Operator.Airy.Defs}
+
+\subsection{Vectors as functions}\label{sec:jacobi-airy-form}
+\inputleanmodule{ProbLib.Operator.Airy.Interpolation}
+\inputleanmodule{ProbLib.Operator.Airy.CellIntegrals}
+\inputleanmodule{ProbLib.Operator.Airy.Form}
+
+\subsection{Lower bounds for the levels}\label{sec:jacobi-airy-lower}
+A vector with small energy is concentrated at bounded distances, because the linear potential grows. It can therefore be cut off, and on a bounded interval the partial sums converge uniformly.
+\inputleanmodule{ProbLib.Operator.Airy.Comparison}
+\inputleanmodule{ProbLib.Operator.Airy.Localization}
+
+\subsection{Upper bounds for the levels}\label{sec:jacobi-airy-upper}
+\inputleanmodule{ProbLib.Operator.Airy.Sampling}
+
+\subsection{Convergence of the largest eigenvalues}\label{sec:jacobi-airy-limit}
+\inputleanmodule{ProbLib.Operator.Airy.Convergence}
+
+\chapter{Probability}\label{chap:probability}
+This chapter contains general results in probability. Its main parts are a calculus for bounds that hold with overwhelming probability, concentration inequalities, Gaussian vectors and Gaussian Hermitian matrices, and Brownian motion with differential equations driven by additive noise. The later chapters use many of these results, but nothing here depends on the later chapters.
+
+\section{Laws and quantiles}\label{sec:part-laws}
+This section has supporting results on laws of random matrices and on quantiles of measures on the real line. The quantiles of the density of states are the deterministic positions of the eigenvalues.
+
+\subsection{The Borel structure of matrices}\label{sec:matrix-borel-space}
+\inputleanmodule{ProbLib.Probability.MatrixBorelSpace}
+
+\subsection{Laws determined by smooth functions}\label{sec:smooth-test-function}
+\inputleanmodule{ProbLib.Probability.SmoothTestFunction}
+
+\subsection{Existence of quantiles}\label{sec:quantile}
+\inputleanmodule{ProbLib.Probability.Quantile}
+
+\subsection{Expansion of quantiles}\label{sec:quantile-expansion}
+\inputleanmodule{ProbLib.Probability.QuantileExpansion}
+
+\section{Stochastic domination}\label{sec:part-stoch-dom}
+Stochastic domination $X\prec Y$, \cref{def:stoch-dominated}, means that $X\le N^\varepsilon Y$ for each $\varepsilon>0$ outside an event whose probability is smaller than every power of $N^{-1}$. Everything in which the bound has to be uniform, such as the matrix and the spectral parameter, is part of the index of the family. Uniformity is therefore contained in the definition. The relation is compatible with sums, products and, under moment bounds, expectations.
+
+\subsection{Freezing independent variables}\label{sec:freezing}
+If $X$ and $Y$ are independent, a bound for $f(X,y)$ that holds for each fixed $y$ gives a bound for $f(X,Y)$. This is the form of conditioning that is used for a row of a matrix and the matrix without this row.
+\inputleanmodule{ProbLib.Probability.Concentration.Freezing}
+
+\subsection{Independent blocks}\label{sec:independent-blocks}
+\inputleanmodule{ProbLib.Probability.IndependentBlocks}
+
+\subsection{Definition and calculus}\label{sec:stoch-dom}
+\inputleanmodule{ProbLib.Probability.StochasticDomination.Basic}
+
+\subsection{Domination and moments}\label{sec:stoch-dom-moment}
+\inputleanmodule{ProbLib.Probability.StochasticDomination.Moment}
+
+\subsection{Suprema over nets}\label{sec:stoch-dom-net}
+\inputleanmodule{ProbLib.Probability.StochasticDomination.Net}
+
+\subsection{Domination on an event}\label{sec:stoch-dom-indicator}
+\inputleanmodule{ProbLib.Probability.StochasticDomination.Indicator}
+
+\subsection{Integrals of dominated families}\label{sec:stoch-dom-integral}
+\inputleanmodule{ProbLib.Probability.StochasticDomination.Integral}
+
+\section{Concentration}\label{sec:part-concentration}
+The section bounds the deviation of functions of independent variables from their means. Linear and quadratic forms are the most important case, since the Schur complement formula contains a quadratic form in one row of the matrix. For them there are bounds in $L^p$ and in the sense of stochastic domination, \cref{thm:large-deviation-quadratic}. The inequalities of McDiarmid, Bernstein, Hanson and Wright, and the Bernstein inequality for matrices, \cref{thm:matrix-bernstein}, are of independent use.
+
+\subsection{Moments of linear forms}\label{sec:linearmoment}
+\inputleanmodule{ProbLib.Probability.Concentration.LinearMoment}
+
+\subsection{Bounded differences}\label{sec:bounded-differences}
+\inputleanmodule{ProbLib.Probability.Concentration.BoundedDifferences}
+
+\subsection{The Efron--Stein inequality}\label{sec:efron-stein}
+\inputleanmodule{ProbLib.Probability.Concentration.EfronStein}
+
+\subsection{Moments of quadratic forms}\label{sec:quadraticmoment}
+\inputleanmodule{ProbLib.Probability.Concentration.QuadraticMoment}
+
+\subsection{Quadratic forms under a Lindeberg condition}\label{sec:truncated-quadratic}
+The bounds of the previous subsection need fourth moments. Here only second moments are assumed, and the error contains the part of the second moments that comes from large values. This is how Lindeberg's condition enters the global law.
+\inputleanmodule{ProbLib.Probability.Concentration.TruncatedQuadratic}
+
+\subsection{Large deviation bounds}\label{sec:largedeviation}
+\inputleanmodule{ProbLib.Probability.Concentration.LargeDeviation}
+
+\subsection{Bernstein's inequality}\label{sec:bernstein}
+\inputleanmodule{ProbLib.Probability.Concentration.Bernstein}
+
+\subsection{Sub-exponential variables}\label{sec:sub-exponential}
+A sub-exponential variable has a bound for its moment generating function on an interval around zero, \cref{def:subexponential}. The main example is the centred product of two sub-Gaussian variables, \cref{thm:subgaussian-product}. Bernstein's inequality for such variables is \cref{thm:bernstein-subexponential}.
+\inputleanmodule{ProbLib.Probability.Concentration.SubExponential}
+
+\subsection{Norms of sub-Gaussian vectors}\label{sec:sub-gaussian-norm}
+\inputleanmodule{ProbLib.Probability.Concentration.SubGaussianNorm}
+
+\subsection{The Hanson--Wright inequality}\label{sec:hansonwright}
+\inputleanmodule{ProbLib.Probability.Concentration.HansonWright}
+
+\subsection{The matrix Bernstein inequality}\label{sec:matrixbernstein}
+\inputleanmodule{ProbLib.Probability.Concentration.MatrixBernstein}
+
+\subsection{Matrix norms by nets}\label{sec:matrix-net}
+\inputleanmodule{ProbLib.Probability.Concentration.MatrixNet}
+
+\subsection{Partial sums}\label{sec:partial-sums}
+\inputleanmodule{ProbLib.Probability.Concentration.PartialSums}
+
+\subsection{Closing a moment inequality}\label{sec:moment-inequality}
+Integration by parts often bounds a moment of a random variable by its lower moments. Such an inequality implies an explicit bound for the moment itself.
+\inputleanmodule{ProbLib.Probability.MomentInequality}
+
+\subsection{Simultaneous bounds on an interval}\label{sec:interval-grid}
+\inputleanmodule{ProbLib.Probability.IntervalGrid}
+
+\subsection{Comparing expectations}\label{sec:comparison-bounds}
+If the expectations of smooth functions of two random vectors are close, then so are those of bounded Lipschitz functions, with a worse rate.
+\inputleanmodule{ProbLib.Probability.ComparisonBounds}
+
+\subsection{Fluctuation averaging}\label{sec:fluctuation-averaging-abstract}
+An average of $N$ centred variables of size $\psi$ is of size $\psi/\sqrt N$ if they are independent. \cref{thm:fluctuation-averaging-abstract} gives a gain of the same kind for variables that depend weakly on each other, in the sense that mixed differences in several directions are small. It is stated without random matrices.
+\inputleanmodule{ProbLib.Probability.FluctuationAveraging}
+
+\section{Gaussian calculus}\label{sec:part-gaussian}
+For Gaussian matrices, integration by parts, \cref{thm:gaussian-ibp}, and the Poincar\'e inequality, \cref{thm:gaussian-poincare}, replace the expansions that are needed for general entries. A Gaussian Hermitian matrix is described here by the variances $\mathbb E|h_{ij}|^2$ and the numbers $\mathbb Eh_{ij}^2$, so that the real and the complex ensembles are treated together.
+
+\subsection{Integration by parts}\label{sec:gaussian-integrationbyparts}
+\inputleanmodule{ProbLib.Probability.Gaussian.IntegrationByParts}
+
+\subsection{A covariance formula}\label{sec:gaussian-covariance}
+\inputleanmodule{ProbLib.Probability.Gaussian.CovarianceFormula}
+
+\subsection{Derivatives in the entries}\label{sec:gaussian-entry-deriv}
+\inputleanmodule{ProbLib.Probability.Gaussian.EntryDeriv}
+
+\subsection{Derivatives of the Green function in the entries}\label{sec:spectral-entry-deriv}
+\inputleanmodule{ProbLib.Probability.Gaussian.ResolventEntryDeriv}
+
+\subsection{The Poincar\'e inequality for Hermitian matrices}\label{sec:hermitian-poincare}
+\inputleanmodule{ProbLib.Probability.Gaussian.HermitianPoincare}
+
+\subsection{The Poincar\'e inequality and Lipschitz concentration}\label{sec:gaussian-poincare}
+\inputleanmodule{ProbLib.Probability.Gaussian.Poincare}
+
+\subsection{Comparison of Gaussian vectors}\label{sec:gaussian-comparison}
+Let $f\in C^2$ with $f,f^\prime,f^{\prime\prime}$ of at most exponential growth. For independent centred Gaussian vectors $X,Y$, integration by parts along $X\cos\theta+Y\sin\theta$ expresses the difference of expectations through the Hessian and the difference of covariances, \cref{thm:gaussian-interpolation}. For equal means, translate the test function to obtain Kahane's inequality, \cref{thm:kahane}. The next two subsections apply it to smooth approximations.
+\inputleanmodule{ProbLib.Probability.Gaussian.Comparison}
+
+\subsection{The Sudakov--Fernique inequality}\label{sec:sudakov-fernique}
+\inputleanmodule{ProbLib.Probability.Gaussian.SudakovFernique}
+
+\subsection{The inequalities of Slepian and Gordon}\label{sec:slepian-gordon}
+\inputleanmodule{ProbLib.Probability.Gaussian.Gordon}
+
+\subsection{Linear Gaussian families}\label{sec:linear-process}
+\inputleanmodule{ProbLib.Probability.Gaussian.LinearProcess}
+
+\subsection{The mean norm of a Gaussian vector}\label{sec:gaussian-norm-mean}
+\inputleanmodule{ProbLib.Probability.Gaussian.NormMean}
+
+\subsection{Gaussian Hermitian matrices}\label{sec:gaussian-hermitianmatrix}
+\inputleanmodule{ProbLib.Probability.Gaussian.HermitianMatrix}
+
+\subsection{Existence of Gaussian Hermitian matrices}\label{sec:gaussian-hermitian-existence}
+\inputleanmodule{ProbLib.Probability.Gaussian.HermitianExistence}
+
+\subsection{Gaussian Hermitian matrices with uncorrelated entries}\label{sec:gaussian-wignermatrix}
+\inputleanmodule{ProbLib.Probability.Gaussian.WignerMatrix}
+
+\subsection{Norms with overwhelming probability}\label{sec:gaussian-hermitian-norm}
+\inputleanmodule{ProbLib.Probability.Gaussian.HermitianNorm}
+
+\subsection{Concentration of eigenvalues}\label{sec:eigenvalue-concentration}
+\inputleanmodule{ProbLib.Probability.Gaussian.EigenvalueConcentration}
+
+\subsection{Gaussian quadratic forms}\label{sec:gaussian-quadraticform}
+\inputleanmodule{ProbLib.Probability.Gaussian.QuadraticForm}
+
+\subsection{The heat and Ornstein--Uhlenbeck semigroups}\label{sec:ornstein-uhlenbeck}
+\inputleanmodule{ProbLib.Probability.Gaussian.OrnsteinUhlenbeck}
+
+\subsection{The heat semigroup for Gaussian Hermitian matrices}\label{sec:hermitian-ornstein-uhlenbeck}
+\inputleanmodule{ProbLib.Probability.Gaussian.HermitianOrnsteinUhlenbeck}
+
+\subsection{The generator of the matrix Ornstein--Uhlenbeck process}\label{sec:matrix-generator}
+\inputleanmodule{ProbLib.Probability.Gaussian.Generator}
+
+\subsection{The chi distribution}\label{sec:chi}
+The length of a Gaussian vector with $k$ coordinates is $\sqrt k$ plus an almost normal variable of variance $1/2$. \cref{lem:tw-transport} realises it as a function of a normal variable. The error tends to zero in $L^2$, and its mean is of order $k^{-1/2}$.
+\inputleanmodule{ProbLib.Probability.QuantileTransport}
+\inputleanmodule{ProbLib.Probability.Gaussian.Chi}
+\inputleanmodule{ProbLib.Probability.Gaussian.ChiTransport}
+
+\section{Diffusions with additive noise}\label{sec:part-diffusion}
+This section treats equations $X_t=X_0+cW_t+\int_0^tb(X_s)\,ds$ with a Brownian motion $W$. Since the noise is additive, each path solves an ordinary integral equation, and no stochastic integral is defined or needed. Where It\^o's formula is usually applied, the expected change over a short time step is estimated and summed. We construct $W$ from the finite-dimensional Gaussian laws using Kolmogorov's extension theorem and the continuity theorem of Kolmogorov and Chentsov.
+
+\subsection{Finite-dimensional laws of Markov chains}\label{sec:markov-chain}
+\inputleanmodule{ProbLib.Probability.Kernel.MarkovChain}
+
+\subsection{Differential equations with additive noise}\label{sec:additive-noise}
+\inputleanmodule{ProbLib.Probability.Diffusion.AdditiveNoise}
+
+\subsection{One small time step}\label{sec:one-step}
+Over a time step of length $h$, the expectation of $f(X_t)$ changes by $h$ times the expectation of the generator applied to $f$, up to an error of order $h^{3/2}$. The estimate also holds on every event that is known at the beginning of the step.
+\inputleanmodule{ProbLib.Probability.Diffusion.OneStep}
+
+\subsection{Adding up small time steps}\label{sec:telescoping}
+The estimates for single time steps are added along a fine partition. If a non-negative function has a bounded generator, this bounds the probability that it becomes large before a given time.
+\inputleanmodule{ProbLib.Probability.Diffusion.Telescoping}
+
+\subsection{Kolmogorov--Chentsov on the half-line}\label{sec:kolmogorov-chentsov}
+\inputleanmodule{ProbLib.Probability.Diffusion.KolmogorovChentsov}
+
+\subsection{Existence of independent real Brownian motions}\label{sec:real-brownian}
+\inputleanmodule{ProbLib.Probability.Diffusion.BrownianReal}
+
+\subsection{Vector-valued Brownian motions}\label{sec:brownian-motion}
+\inputleanmodule{ProbLib.Probability.Diffusion.BrownianMotion}
+
+\subsection{Convergence in measure and uniform integrability}\label{sec:convergence-in-measure}
+\inputleanmodule{ProbLib.Probability.UniformIntegrability}
+\inputleanmodule{ProbLib.Probability.ConvergenceInMeasure}
+
+\subsection{Wiener measure and the growth of Brownian paths}\label{sec:wiener}
+\inputleanmodule{ProbLib.Probability.Diffusion.WienerReal}
+\inputleanmodule{ProbLib.Probability.Diffusion.BrownianGrowth}
+
+\subsection{The Tracy--Widom laws}\label{sec:tracy-widom-law}
+For $\beta>0$ the Tracy--Widom law is defined as the joint law of the negatives of the first levels of the Airy form of \cref{sec:part-airy} for the path $2B/\sqrt\beta$, where $B$ is a Brownian motion. This is the definition of Ram\'irez, Rider and Vir\'ag. The formulas of Tracy and Widom with the Painlev\'e function are not derived.
+\inputleanmodule{ProbLib.Probability.Diffusion.TracyWidom}
+
+\chapter{Random matrices}\label{chap:random-matrices}
+This chapter defines the random matrices of the later chapters and the random quantities attached to them. The two models are matrices of Wigner type, \cref{def:wigner-type}, and sample covariance matrices, \cref{def:sample-matrix}.
+
+\section{Spectral measures of random matrices}\label{sec:part-spectral}
+The empirical spectral measure puts mass $\frac1N$ at each eigenvalue, \cref{def:empirical-spectral-measure}, and its Stieltjes transform is the normalised trace of the Green function. The section relates eigenvalue counts and eigenvectors to the Green function near the real line. Its last two subsections construct smooth functions of the matrix that replace the counting function and a single eigenvalue.
+
+\subsection{The empirical spectral measure}\label{sec:empirical-measure}
+\inputleanmodule{ProbLib.RandomMatrix.Spectral.EmpiricalMeasure}
+
+\subsection{Counting eigenvalues with the Green function}\label{sec:counting}
+\inputleanmodule{ProbLib.RandomMatrix.Spectral.Counting}
+
+\subsection{Measurability of spectral quantities}\label{sec:spectral-measurable}
+\inputleanmodule{ProbLib.RandomMatrix.Spectral.Measurable}
+
+\subsection{Resolvent energies}\label{sec:resolvent-energy}
+For a diagonal matrix $A$ the energy is the normalised trace of $\operatorname{Im}G\,A\operatorname{Im}G\,A$. It controls the sums $\sum_aA_a|v_a|^2$ for eigenvectors $v$ with eigenvalue near the real part of $z$.
+\inputleanmodule{ProbLib.RandomMatrix.Spectral.ResolventEnergy}
+
+\subsection{Cauchy estimates for expected resolvents}\label{sec:cauchy-estimate}
+\inputleanmodule{ProbLib.RandomMatrix.Spectral.CauchyEstimate}
+
+\subsection{A smooth counting function}\label{sec:regularized-count}
+The number of eigenvalues below $E$ is not a continuous function of the matrix. It is replaced by an integral of $\operatorname{Re}\operatorname{tr}G(E+iy)$ over $y$. The derivatives of this integral in the matrix involve the Green function at two points only.
+\inputleanmodule{ProbLib.RandomMatrix.Spectral.RegularizedCount}
+
+\subsection{Smooth functions close to an eigenvalue}\label{sec:regularized-eigenvalue}
+A single eigenvalue with a given label is approximated by a smooth function of the matrix, built from the smooth counting function on a grid of energies. Repulsion of eigenvalues is not needed.
+\inputleanmodule{ProbLib.RandomMatrix.Spectral.RegularizedEigenvalue}
+
+\section{Random matrix models}\label{sec:part-model}
+A matrix of Wigner type has centred entries that are independent up to symmetry. No assumption of equal variances or equal laws is made. The conditions on the variances and on the higher moments are separate definitions: flatness, \cref{def:flat}, means that all variances are at most $C/N$, and \cref{def:relative-moment-bounds} bounds the higher moments in terms of the variances. The Gaussian ensembles GOE and GUE are defined in \cref{sec:gaussian-ensemble}. The last subsections compare a general matrix with a Gaussian one that has the same first two moments.
+
+\subsection{Wigner-type matrices}\label{sec:wigner-type}
+\inputleanmodule{ProbLib.RandomMatrix.Model.WignerType}
+
+\subsection{Second moments of the entries}\label{sec:second-moments}
+\inputleanmodule{ProbLib.RandomMatrix.Model.SecondMoments}
+
+\subsection{Sums of independent Wigner-type matrices}\label{sec:wigner-sum}
+\inputleanmodule{ProbLib.RandomMatrix.Model.WignerSum}
+
+\subsection{Sample covariance matrices}\label{sec:model-covariance}
+\inputleanmodule{ProbLib.RandomMatrix.Model.Covariance}
+
+\subsection{Rows of the data matrix}\label{sec:model-covariance-row}
+\inputleanmodule{ProbLib.RandomMatrix.Model.CovarianceRow}
+
+\subsection{Norms of matrices with independent sub-Gaussian rows}\label{sec:sub-gaussian-rows}
+\inputleanmodule{ProbLib.RandomMatrix.Model.SubGaussianRows}
+
+\subsection{Covariance estimation for sub-Gaussian vectors}\label{sec:sub-gaussian-covariance}
+For $m\ge1$ independent real observations of dimension $n$ with common second moment matrix, \cref{thm:covariance-estimation} bounds the operator norm error in terms of the common sub-Gaussian proxy and $(n+u)/m$. For fixed proxy and confidence level the bound tends to zero when $n=o(m)$. When $m$ and $n$ are comparable the upper bound need not tend to zero.
+\inputleanmodule{ProbLib.RandomMatrix.Model.SubGaussianCovariance}
+
+\subsection{The Lindeberg condition}\label{sec:lindeberg}
+Lindeberg's condition says that the part of the variances that comes from large entries tends to zero on average over the rows. It is the only condition on the laws of the entries in the global law, besides the bound for the variances.
+\inputleanmodule{ProbLib.RandomMatrix.Model.Lindeberg}
+
+\subsection{Concentration by rows}\label{sec:model-concentration}
+\inputleanmodule{ProbLib.RandomMatrix.Model.Concentration}
+
+\subsection{Consequences of the moment bounds}\label{sec:model-moment-bounds}
+\inputleanmodule{ProbLib.RandomMatrix.Model.MomentBounds}
+
+\subsection{Erasing an index}\label{sec:erase-index}
+To erase an index means to replace its row and its column by zeros. The erased row is independent of the remaining matrix, which is again of Wigner type.
+\inputleanmodule{ProbLib.RandomMatrix.Model.EraseIndex}
+
+\subsection{Forms in a row}\label{sec:row-forms}
+\inputleanmodule{ProbLib.RandomMatrix.Model.RowForms}
+
+\subsection{Independence of a row and a minor}\label{sec:row-minor-independence}
+\inputleanmodule{ProbLib.RandomMatrix.Model.Independence}
+
+\subsection{The Gaussian ensembles}\label{sec:gaussian-ensemble}
+\inputleanmodule{ProbLib.RandomMatrix.Model.GaussianEnsemble}
+
+\subsection{Extreme singular values of Gaussian matrices}\label{sec:gaussian-singular-values}
+For a real matrix with independent standard Gaussian entries, \cref{sec:sudakov-fernique} gives an upper bound on the expected operator norm. With at least one column, \cref{sec:slepian-gordon} gives a lower bound on the expected smallest singular value. Gaussian concentration gives the corresponding upper and lower tails, again requiring a column for the smallest value.
+\inputleanmodule{ProbLib.RandomMatrix.Model.GaussianSingularValues}
+
+\subsection{All singular values of random matrices}\label{sec:random-singular-values}
+For real matrices with independent standard Gaussian entries or independent isotropic sub-Gaussian rows, the bounds hold simultaneously for all labels below the number of columns. With no columns the exceptional events are empty.
+\inputleanmodule{ProbLib.RandomMatrix.Model.SingularValues}
+
+\subsection{Submatrices of Gaussian matrices}\label{sec:gaussian-submatrix}
+\inputleanmodule{ProbLib.RandomMatrix.Model.GaussianSubmatrix}
+
+\subsection{Cumulant expansion}\label{sec:cumulant-expansion}
+\inputleanmodule{ProbLib.RandomMatrix.Model.CumulantExpansion}
+
+\subsection{Splitting off a Gaussian component}\label{sec:gaussian-splitting}
+A Gaussian matrix whose entries have sufficiently large variances is the sum of a small GUE or GOE matrix and an independent Gaussian matrix.
+\inputleanmodule{ProbLib.RandomMatrix.Model.GaussianSplitting}
+
+\subsection{Interpolation with a Gaussian matrix}\label{sec:gaussian-interpolation}
+\inputleanmodule{ProbLib.RandomMatrix.Model.GaussianInterpolation}
+
+\subsection{Comparison along the matrix flow}\label{sec:dyson-comparison}
+\inputleanmodule{ProbLib.RandomMatrix.Model.Comparison}
+
+\chapter{The quadratic vector equation}\label{chap:vector-equation}
+The quadratic vector equation is $-\frac1{m_x(z)}=z+a_x+\int m_y(z)\,\kappa_x(dy)$, with an unknown function $m$ that has positive imaginary part, \cref{def:qve-solution}. For the variance matrix of a random matrix its solution approximates the diagonal of the Green function. The chapter follows the theory of Ajanki, Erdős and Kr\"uger: existence, boundedness, stability under perturbation, and the shape of the density. It contains no probability, apart from measures as a language for averages.
+
+\section{Solution and spectral measure}\label{sec:part-qve}
+The equation has exactly one solution, \cref{thm:qve-exists-unique}. Each component of the solution is the Stieltjes transform of a probability measure, \cref{thm:qve-representation}, and the average of these measures is the density of states, \cref{def:density-of-states}. The section also computes the moments of these measures and compares the densities of states of two different kernels. All statements hold for a finite kernel on a general space and for every value of the variable $x$, not only for almost every one.
+
+\subsection{The equation}\label{sec:qve-defs}
+\inputleanmodule{ProbLib.QVE.Defs}
+
+\subsection{Variance profiles}\label{sec:qve-profile}
+A variance profile is a symmetric non-negative function on $X\times X$ with rows bounded in $L^2$. The variance matrix $(s_{ij})$ of dimension $N$ corresponds to the profile $Ns_{ij}$ with the uniform measure on the indices. With this normalisation all bounds are independent of the dimension.
+\inputleanmodule{ProbLib.QVE.Profile}
+
+\subsection{Uniqueness}\label{sec:qve-uniqueness}
+\inputleanmodule{ProbLib.QVE.Uniqueness}
+
+\subsection{Existence}\label{sec:qve-existence}
+\inputleanmodule{ProbLib.QVE.Existence}
+
+\subsection{Stability away from the real axis}\label{sec:qve-uniform-stability}
+\inputleanmodule{ProbLib.QVE.UniformStability}
+
+\subsection{Analyticity}\label{sec:qve-analytic}
+\inputleanmodule{ProbLib.QVE.Analytic}
+
+\subsection{The spectral measure}\label{sec:qve-measure}
+\inputleanmodule{ProbLib.QVE.Measure}
+
+\subsection{The equation of a variance matrix}\label{sec:qve-variance-matrix}
+The theorems on random matrices use the equation for a matrix of variances, without shift. The three definitions below are for this case: the density of states, and a bound for the solution at all spectral parameters or above a given set of energies.
+\inputleanmodule{ProbLib.QVE.VarianceMatrix}
+
+\subsection{The equation of a finite matrix}\label{sec:qve-finite}
+\inputleanmodule{ProbLib.QVE.Finite}
+
+\subsection{The error in the diagonal equation}\label{sec:qve-diagonal-error}
+The diagonal entries of the Green function of any Hermitian matrix satisfy the equation up to an error that is defined here. This is an identity without probability. The later chapters show that the error is small for random matrices.
+\inputleanmodule{ProbLib.QVE.DiagonalError}
+
+\subsection{First properties}\label{sec:qve-basic}
+\inputleanmodule{ProbLib.QVE.Basic}
+
+\subsection{Moments}\label{sec:qve-moments}
+\inputleanmodule{ProbLib.QVE.Moments}
+
+\subsection{Moments as sums over trees}\label{sec:moment-trees}
+\inputleanmodule{ProbLib.QVE.MomentTrees}
+
+\subsection{Constant row mass}\label{sec:qve-semicircle}
+\inputleanmodule{ProbLib.QVE.Semicircle}
+
+\subsection{Approximate solutions}\label{sec:qve-approximate}
+\inputleanmodule{ProbLib.QVE.ApproximateSolution}
+
+\subsection{Comparison of densities of states}\label{sec:qve-comparison}
+\inputleanmodule{ProbLib.QVE.Comparison}
+
+\subsection{Limits of variance profiles}\label{sec:qve-profile-limit}
+\inputleanmodule{ProbLib.QVE.ProfileLimit}
+
+\section{Sample covariance matrices}\label{sec:part-covariance-equation}
+For a sample covariance matrix the vector equation reduces to one equation for one complex number, Silverstein's equation. The section shows that this equation has a solution, \cref{thm:silverstein-equation}, and for $\operatorname{Im}z>0$ only one with positive imaginary part, \cref{thm:silverstein-unique}, defines the generalised Marchenko--Pastur law from it, \cref{def:marchenko-pastur}, and computes the density when the population covariance matrix is the identity.
+
+\subsection{The Silverstein equation}\label{sec:silverstein}
+\inputleanmodule{ProbLib.QVE.Silverstein}
+
+\subsection{The generalised Marchenko--Pastur law}\label{sec:marchenko-pastur}
+\inputleanmodule{ProbLib.QVE.MarchenkoPastur}
+
+\subsection{The density of the Marchenko--Pastur law}\label{sec:marchenko-pastur-density}
+\inputleanmodule{ProbLib.QVE.MarchenkoPasturDensity}
+
+\section{Boundedness of the solution}\label{sec:part-qve-boundedness}
+The solution need not be bounded near the real line. This section gives conditions for a bound that depends only on a few constants of the kernel, \cref{thm:qve-uniformly-bounded}. Two conditions are needed. The first says that for each point the rows close to its row, taken together with their shifts, have enough mass, uniformly in the point, \cref{def:qve-row-concentration}. A point of positive mass counts as close to itself, so it may be isolated. The second says that the shift is zero and the kernel is block fully indecomposable, \cref{def:qve-block-indecomposable}, or that the kernel has a strong diagonal, \cref{def:qve-strong-diagonal}. For zero shift it is needed only for spectral parameters near zero. \cref{cor:qve-bounded-sampled} is a version for matrices whose variances are samples of a function on the unit square.
+
+\subsection{Bounds in mean square}\label{sec:bdd-l2}
+\inputleanmodule{ProbLib.QVE.Boundedness.L2}
+
+\subsection{Concentration of rows}\label{sec:bdd-rowconcentration}
+The solution can be large at a point $x$ if the row of $x$ differs from almost all other rows. The function of \cref{def:qve-row-concentration} measures how many rows are close to a given one.
+\inputleanmodule{ProbLib.QVE.Boundedness.RowConcentration}
+
+\subsection{A criterion for boundedness}\label{sec:bdd-criterion}
+\inputleanmodule{ProbLib.QVE.Boundedness.Criterion}
+
+\subsection{The variational principle near zero}\label{sec:bdd-nearzero}
+Without shift, the solution on the imaginary axis is $i$ times a positive function, and this function minimises an explicit functional.
+\inputleanmodule{ProbLib.QVE.Boundedness.NearZero}
+
+\subsection{Block fully indecomposable profiles}\label{sec:bdd-indecomposable}
+\inputleanmodule{ProbLib.QVE.Boundedness.Indecomposable}
+
+\subsection{Continuation to a strip}\label{sec:bdd-strip}
+The bound on the imaginary axis is extended to a strip around it, whose width depends only on the constants of the kernel. In particular the solution is bounded near zero.
+\inputleanmodule{ProbLib.QVE.Boundedness.Strip}
+
+\subsection{Uniform boundedness}\label{sec:bdd-uniform}
+\inputleanmodule{ProbLib.QVE.Boundedness.Uniform}
+
+\subsection{Profiles on the unit interval}\label{sec:bdd-unit-interval}
+\inputleanmodule{ProbLib.QVE.Boundedness.UnitInterval}
+
+\section{Stability and regularity of the solution}\label{sec:part-qve-stability}
+Assume that the solution is bounded, and let a function near it satisfy the equation up to an error $d$. In the bulk and outside the support, its difference from the solution is at most a constant times $d$, \cref{thm:qve-bulk-stability} and \cref{thm:qve-stability-bulk-outside}. Applied to the solution at two different points, stability gives regularity. The solution extends continuously to the real line, and the density is H\"older continuous, \cref{thm:qve-density-regularity}.
+
+\subsection{Profiles with a bounded solution}\label{sec:qve-bounded-model}
+The constants in the results under \cref{def:qve-bounded-model} depend on the model only through $M,A,\rho,L,\Phi$. For a variance matrix $s$ of dimension $N$, \cref{lem:matrix-bounded-solution-profile} gives these assumptions for $Ns$ with the uniform measure and zero shift.
+\inputleanmodule{ProbLib.QVE.BoundedSolution}
+
+\subsection{Bounds for bounded solutions}\label{sec:qve-bounds}
+\inputleanmodule{ProbLib.QVE.Bounds}
+
+\subsection{The scaled kernel}\label{sec:qve-scaled-kernel}
+For a profile $S$ and a positive function $r$ one considers $r_xS_{xy}r_y$. With $r=|m|$ this is the operator that governs the stability of the equation. With $r=\sqrt{|m||g|}$ it controls the difference of two solutions $m$ and $g$.
+\inputleanmodule{ProbLib.QVE.ScaledKernel}
+
+\subsection{The saturated operator}\label{sec:qve-saturated}
+The operator with the kernel function $|m_x|S_{xy}|m_y|$ is called saturated because its norm is at most one and tends to one at the real line inside the support. The distance of the norm from one is given by an exact formula.
+\inputleanmodule{ProbLib.QVE.SaturatedOperator}
+
+\subsection{Stability in the bulk}\label{sec:qve-stability}
+\inputleanmodule{ProbLib.QVE.Stability}
+
+\subsection{Stability outside the support}\label{sec:qve-stability-outside}
+\inputleanmodule{ProbLib.QVE.StabilityOutside}
+
+\subsection{Hölder regularity}\label{sec:qve-holder}
+\inputleanmodule{ProbLib.QVE.Regularity.Holder}
+
+\subsection{Extension to the real line}\label{sec:qve-extension}
+\inputleanmodule{ProbLib.QVE.Regularity.Extension}
+
+\subsection{Bounds in the bulk without global boundedness}\label{sec:qve-bulk}
+\inputleanmodule{ProbLib.QVE.Regularity.Bulk}
+
+\subsection{Bulk points}\label{sec:qve-bulk-point}
+A point of the real line belongs to the bulk if the average of the imaginary part of the solution is bounded below at arbitrarily small heights above this point, \cref{def:qve-bulk-point}. If the primitivity exponent $L$ is not one, the point must also have a fixed distance from zero. For a uniformly primitive matrix the solution is then bounded above the point, with constants independent of the dimension.
+\inputleanmodule{ProbLib.QVE.BulkPoint}
+
+\subsection{Linear stability for Hermitian matrices}\label{sec:qve-linear-stability}
+The diagonal of the Green function of a Hermitian matrix satisfies the equation up to an error, \cref{def:diagonal-error}. The equation is called linearly stable at a spectral parameter, \cref{def:matrix-linear-stable}, if the solution is bounded there and the following holds whenever this diagonal is already within a fixed small distance of the solution. The distance is at most a constant times the error, and weighted averages of the difference are weighted averages of the error, up to a term that is quadratic in the error. This is what the proofs of the local laws use, and it holds in the bulk, \cref{prop:bulk-stability-matrix}.
+\inputleanmodule{ProbLib.QVE.LinearStability}
+
+\subsection{A criterion for linear stability}\label{sec:qve-linear-stability-criterion}
+Linear stability follows from a bounded inverse of the linearised equation for the supremum norm. The criterion does not assume that the matrix is primitive.
+\inputleanmodule{ProbLib.QVE.LinearStabilityCriterion}
+
+\subsection{Grids on vertical segments}\label{sec:qve-vertical-grid}
+\inputleanmodule{ProbLib.QVE.VerticalGrid}
+
+\subsection{Dependence on the variances}\label{sec:qve-dependence}
+\inputleanmodule{ProbLib.QVE.Regularity.Dependence}
+
+\subsection{Continuation across the real line}\label{sec:qve-continuation}
+\inputleanmodule{ProbLib.QVE.Regularity.Continuation}
+
+\subsection{The densities and their regularity}\label{sec:qve-density}
+\inputleanmodule{ProbLib.QVE.Regularity.Density}
+
+\subsection{The complex mean and the mean density}\label{sec:qve-mean-density}
+For a uniformly primitive profile, an $L^2$ bound on the solution above a set of energies gives uniform $1/11$-Hölder continuity of the complex mean $\langle m(z)\rangle$ there and on the region (7.1), \cref{prop:qve-mean-holder}. The proof uses the Stieltjes representation to control the increment when either imaginary part is small.
+
+For zero shift the $L^2$ bound holds away from zero. The density of states then has an even $1/11$-Hölder density away from zero and may have an atom at zero, \cref{cor:qve-mean-density}. Block full indecomposability rules out this atom and gives a uniform $1/11$-Hölder estimate on the whole line, \cref{cor:qve-mean-density-block}.
+\inputleanmodule{ProbLib.QVE.Regularity.MeanDensity}
+
+\subsection{Density and quantiles in the bulk}\label{sec:qve-bulk-density}
+\inputleanmodule{ProbLib.QVE.Regularity.BulkDensity}
+
+\subsection{The density of the semicircle law}\label{sec:qve-semicircle-density}
+\inputleanmodule{ProbLib.QVE.Regularity.SemicircleDensity}
+
+\subsection{Measurability of the density}\label{sec:qve-density-measurable}
+\inputleanmodule{ProbLib.QVE.Regularity.DensityMeasurable}
+
+\section{Small density}\label{sec:part-small-density}
+Where the density is small, the linearised equation is almost singular in one direction, given by the Perron eigenfunction of the saturated operator. The component $\Theta$ of the difference in this direction satisfies a cubic equation, \cref{thm:qve-cubic-expansion}, and the other components are controlled by $\Theta$ and the error. The section derives this equation, computes its coefficients, and deduces stability on the closed upper half-plane, \cref{thm:qve-stability-closed-half-plane}. Near an edge or a small minimum the difference can be much larger than the error, up to its cube root.
+
+\subsection{Reduction to a cubic equation}\label{sec:cubic-reduction}
+\inputleanmodule{ProbLib.QVE.Cubic.Reduction}
+
+\subsection{The coefficients of the cubic}\label{sec:cubic-coefficients}
+\inputleanmodule{ProbLib.QVE.Cubic.Coefficients}
+
+\subsection{The approximate cubic equation}\label{sec:cubic-equation}
+\inputleanmodule{ProbLib.QVE.Cubic.Equation}
+
+\subsection{Perron functions of the scaled kernel}\label{sec:cubic-perron}
+The spectral gap of the saturated operator is an estimate in $L^2$. It is turned here into estimates that hold at every point.
+\inputleanmodule{ProbLib.QVE.Cubic.Perron}
+
+\subsection{The equation on the Perron complement}\label{sec:cubic-auxiliary}
+The orthogonal projection of $cf^2$ off the Perron function $f$ determines the auxiliary function and the coefficient $\psi$.
+\inputleanmodule{ProbLib.QVE.Cubic.Auxiliary}
+
+\subsection{Uniform bounds for the data of the cubic}\label{sec:cubic-data}
+A bounded solution with a positive lower bound on its modulus gives the data of the abstract reduction when the saturated operator has norm at most one and a Perron function. The estimate $\int c^2\,d\pi\le K(\psi+\sigma^2)$ controls degeneracy, where $c=\operatorname{Re}m/|m|$.
+\inputleanmodule{ProbLib.QVE.Cubic.Data}
+
+\subsection{The cubic expansion}\label{sec:cubic-expansion}
+\inputleanmodule{ProbLib.QVE.Cubic.Expansion}
+
+\subsection{Regularity of the coefficients and the real axis}\label{sec:cubic-regularity}
+\inputleanmodule{ProbLib.QVE.Cubic.Regularity}
+
+\subsection{The cubic along vertical lines}\label{sec:cubic-vertical-line}
+\inputleanmodule{ProbLib.QVE.Cubic.VerticalLine}
+
+\subsection{The cubic on the upper half-plane}\label{sec:cubic-upper-half-plane}
+\inputleanmodule{ProbLib.QVE.Cubic.UpperHalfPlane}
+
+\subsection{Cubic stability for Hermitian matrices}\label{sec:matrix-stability}
+The stability theorems for the cubic equation are translated into statements on the Green function of a Hermitian matrix. The difference between its diagonal and the solution is controlled by one number, the size of the component in the bad direction.
+\inputleanmodule{ProbLib.QVE.MatrixStability}
+
+\subsection{Stability at small density}\label{sec:cubic-stability-qve}
+\inputleanmodule{ProbLib.QVE.Cubic.Stability}
+
+\subsection{The distance to the support}\label{sec:support-distance}
+\inputleanmodule{ProbLib.QVE.Cubic.SupportDistance}
+
+\subsection{The dual of the stability operator}\label{sec:dual-operator}
+Averages of the difference between the solution and an approximate solution are smaller than the difference itself. To see this, the average is written as an integral of the error against the solution of the dual linear equation. The dual equation does not depend on the approximate solution.
+\inputleanmodule{ProbLib.QVE.Cubic.DualOperator}
+
+\subsection{Stability at one point}\label{sec:pointwise-stability}
+\inputleanmodule{ProbLib.QVE.Cubic.PointwiseStability}
+
+\subsection{Stability on the closed half-plane}\label{sec:global-stability}
+\inputleanmodule{ProbLib.QVE.Cubic.GlobalStability}
+
+\subsection{Stability away from small minima}\label{sec:linear-regime}
+\inputleanmodule{ProbLib.QVE.Cubic.LinearRegime}
+
+\section{The size of the density}\label{sec:part-shape}
+The results of the previous section are applied to the solution itself at two neighbouring points. The component of the difference in the bad direction is a cubic branch, \cref{thm:solution-cubic-branch}, so that the estimates of \cref{sec:part-cubic-branch} apply. This describes the density of states where it is small: near an edge, \cref{thm:density-shape-edge}, and near a small minimum, \cref{thm:density-shape-minimum}, it has a universal shape up to a factor that depends on the component. The support is a finite union of intervals whose number and lengths are controlled by the constants of the model, \cref{thm:support-finite-union}.
+
+\subsection{The solution as a branch}\label{sec:shape-solution-branch}
+\inputleanmodule{ProbLib.QVE.Shape.SolutionBranch}
+
+\subsection{The density near an edge}\label{sec:shape-edge}
+\inputleanmodule{ProbLib.QVE.Shape.Edge}
+
+\subsection{The response to a small change of the energy}\label{sec:linear-response}
+At a point where the density is small and the quadratic coefficient $\sigma$ of the cubic equation is not, the density increases in the direction of the sign of $\sigma$. In particular such a point is not a local minimum.
+\inputleanmodule{ProbLib.QVE.Shape.LinearResponse}
+
+\subsection{Local data of the density}\label{sec:shape-data}
+The results on gaps and on intervals of the support use only a few properties of the density and of the coefficient $\sigma$. They are collected here in one definition with one constant.
+\inputleanmodule{ProbLib.QVE.Shape.Data}
+
+\subsection{Zeros of the density near a point}\label{sec:density-zeros}
+\inputleanmodule{ProbLib.QVE.Shape.Zeros}
+
+\subsection{The mass on both sides of a point}\label{sec:two-sided-mass}
+\inputleanmodule{ProbLib.QVE.Shape.TwoSidedMass}
+
+\subsection{Gaps in the support}\label{sec:shape-gap}
+\inputleanmodule{ProbLib.QVE.Shape.Gap}
+
+\subsection{The length of small gaps}\label{sec:shape-gap-asymptotics}
+\inputleanmodule{ProbLib.QVE.Shape.GapAsymptotics}
+
+\subsection{From the component to the density}\label{sec:component-expansion}
+Near a point of small density, every component of the solution is to leading order a positive multiple of the same complex number $\Theta$. Hence the density has the same shape in every component.
+\inputleanmodule{ProbLib.QVE.Shape.ComponentExpansion}
+
+\subsection{The shape near a small minimum}\label{sec:minimum-expansion}
+\inputleanmodule{ProbLib.QVE.Shape.MinimumExpansion}
+
+\subsection{The distance between small minima}\label{sec:minimum-distance}
+The average of the density has a sharper expansion near a small minimum. Hence two small minima are either well separated or extremely close.
+\inputleanmodule{ProbLib.QVE.Shape.MinimumDistance}
+
+\subsection{The shape near an edge}\label{sec:edge-expansion}
+At an edge the density follows a universal shape, with an explicit factor for each point of the space. When a gap closes, the factors at its two ends approach each other.
+\inputleanmodule{ProbLib.QVE.Shape.EdgeExpansion}
+
+\subsection{The structure of the support}\label{sec:shape-support}
+\inputleanmodule{ProbLib.QVE.Shape.Support}
+
+\subsection{Gaps and the coefficient of the cubic equation}\label{sec:shape-edge-gap}
+\inputleanmodule{ProbLib.QVE.Shape.EdgeGap}
+
+\subsection{Where the density is small}\label{sec:small-values}
+\inputleanmodule{ProbLib.QVE.Shape.SmallValues}
+
+\subsection{The shape of the density}\label{sec:shape-theorem}
+\inputleanmodule{ProbLib.QVE.Shape.ShapeTheorem}
+
+\subsection{The support is one interval}\label{sec:single-interval}
+If the space cannot be divided into two parts with very different rows of the kernel, the density has no gaps and no small interior minima. It is then bounded below inside its support and has square-root edges.
+\inputleanmodule{ProbLib.QVE.Shape.SingleInterval}
+
+\section{The right edge of the density of states}\label{sec:right-edge}
+This section is about deterministic variance matrices. Unless stated otherwise they are symmetric, of size $N>0$, with entries between $p/N$ and $C/N$, where $p>0$. It studies the largest point of the support of the density of states, called the right edge, and it assumes that the solution of the quadratic vector equation is bounded at this one point. All constants are uniform in the dimension. The results prepare \cref{sec:universality-at-the-edge}.
+
+\subsection{The edge and its scale}\label{sec:right-edge-defs}
+\inputleanmodule{ProbLib.QVE.RightEdge.Defs}
+
+\subsection{Square root and scale}\label{sec:right-edge-shape}
+At the right edge $e$ the density satisfies $\pi\rho(e-x)=\gamma^{3/2}\sqrt x+O(x)$. The number $\gamma>0$ is the scale of the edge. If the solution is bounded everywhere, this is \cref{thm:right-edge-existence}; for a bound at the edge alone it is part of \cref{thm:edge-estimates}.
+\inputleanmodule{ProbLib.QVE.RightEdge.Shape}
+
+\subsection{Comparison of two edges}\label{sec:right-edge-comparison}
+At the right edge $e$ the solution is real and negative. Its negative $u$ is a positive vector with $1/u+Su=e$, and the linearisation of this equation has a positive null vector. If two variance matrices have such vectors, the distance of their edges is at most a constant times the largest sum of absolute differences in a row. The inverse of the linearisation, which is unbounded at the edge, is not needed.
+\inputleanmodule{ProbLib.QVE.RightEdge.Comparison}
+
+\subsection{A bound at the edge alone}\label{sec:edge-bound}
+The bound of \cref{def:edge-bound} is weaker than a bound for the solution everywhere. By \cref{thm:edge-bound-iff} it says that the solution is bounded at the right edge. It follows from conditions on the variances alone, \cref{thm:edge-of-concentration}. For instance, it is enough that the scaled quadratic distances of the rows, in which only positive differences count, are at most $D$, and that all row sums are at least $r$, for fixed numbers $D<r$.
+\inputleanmodule{ProbLib.QVE.RightEdge.EdgeBound}
+
+\subsection{Estimates near the edge}\label{sec:edge-estimates}
+A bound at the edge gives the square-root expansion of the density there, with uniform constants, and a bound for the solution in a strip around the edge and to its right, \cref{thm:edge-estimates}. The main step is a bound for the inverse of the linearised equation on vectors of mean zero, \cref{thm:edge-transverse}.
+\inputleanmodule{ProbLib.QVE.RightEdge.Transverse}
+\inputleanmodule{ProbLib.QVE.RightEdge.Expansion}
+\inputleanmodule{ProbLib.QVE.RightEdge.Estimates}
+
+\subsection{The largest quantiles}\label{sec:right-edge-quantiles}
+The expansion of the density is integrated and then inverted. This gives the position of the quantile with a small mass $u$ above it, up to an error of order $u$.
+\inputleanmodule{ProbLib.QVE.RightEdge.Quantiles}
+
+\subsection{Constant row sums}\label{sec:right-edge-constant}
+If all rows of the variance matrix have the same sum $v>0$, the density of states is a semicircle law, with right edge $2\sqrt v$ and scale $1/\sqrt v$.
+\inputleanmodule{ProbLib.QVE.RightEdge.ConstantRows}
+
+\subsection{Small changes of the variances}\label{sec:right-edge-perturbation}
+If the rows of the variance matrix change little, the solution stays bounded at the edge, and the edge and its scale change little.
+\inputleanmodule{ProbLib.QVE.RightEdge.ProfileBound}
+\inputleanmodule{ProbLib.QVE.RightEdge.Perturbation}
+
+\subsection{Adding a constant to all variances}\label{sec:right-edge-addition}
+Let $\sigma$ be the density of states and $b$ its right edge. If the same small number $t/N$ is added to all variances and the solution stays bounded, the new edge is the minimum of $w\mapsto w+t\int(w-y)^{-1}\,d\sigma(y)$ over $w>b$, \cref{thm:right-edge-constant-addition}. The theorem also allows a small error in the variances, which is needed for real matrices.
+\inputleanmodule{ProbLib.QVE.RightEdge.ConstantAddition}
+
+\chapter{Global laws}\label{chap:global-laws}
+A global law says that the empirical spectral measure of a large random matrix is close to the density of states of its variance matrix. The proof is by Stieltjes transforms. The method of moments gives, for entries with bounded moments, the moments of the empirical spectral measure and the entries of the powers of the matrix with a rate. The variances may change with the dimension, and a limit is not required to exist.
+
+\section{Global laws by Stieltjes transforms}\label{sec:part-global-law}
+The diagonal of the Green function solves the quadratic vector equation up to a small error, at a fixed distance from the real line, and the equation is stable there. This gives \cref{thm:global-law-probability} under Lindeberg's condition, and \cref{thm:global-law-almost-sure} almost surely if the dimensions grow fast enough. Special cases are the semicircle law, \cref{thm:semicircle-law-probability}, and matrices whose variances are given by a function on the unit square, \cref{thm:profile-law-probability}, including band matrices whose band width is proportional to the dimension.
+
+\subsection{The approximate equation}\label{sec:global-equation}
+\inputleanmodule{ProbLib.RandomMatrix.GlobalLaw.ApproximateEquation}
+
+\subsection{Comparison of traces}\label{sec:global-trace}
+\inputleanmodule{ProbLib.RandomMatrix.GlobalLaw.TraceComparison}
+
+\subsection{Concentration of traces}\label{sec:global-concentration}
+\inputleanmodule{ProbLib.RandomMatrix.GlobalLaw.TraceConcentration}
+
+\subsection{The law of the empirical spectral measure}\label{sec:global-empirical}
+\inputleanmodule{ProbLib.RandomMatrix.GlobalLaw.EmpiricalLaw}
+
+\subsection{The semicircle law}\label{sec:global-semicircle}
+\inputleanmodule{ProbLib.RandomMatrix.GlobalLaw.Semicircle}
+
+\subsection{Matrices with a variance profile}\label{sec:global-profile}
+\inputleanmodule{ProbLib.RandomMatrix.GlobalLaw.ProfileLaw}
+
+\section{The method of moments}\label{sec:part-moment-method}
+The moments of the density of states satisfy a recursion, and the diagonal entries of the powers of the random matrix satisfy the same recursion approximately. This is proved by induction on the power, by cutting walks at the last visit to an index, and gives a rate for every entry, \cref{thm:entrywise-power-law}, and for the moments of the empirical spectral measure, \cref{thm:trace-moment-law}. The counting of walks and trees in the classical proof is recovered in \cref{sec:power-walks} and \cref{sec:moment-trees}.
+
+\subsection{Bounds for rows of powers}\label{sec:moment-row-bound}
+\inputleanmodule{ProbLib.RandomMatrix.MomentMethod.RowBound}
+
+\subsection{Entries of powers}\label{sec:moment-entrywise}
+\inputleanmodule{ProbLib.RandomMatrix.MomentMethod.EntrywiseLaw}
+
+\subsection{Traces of powers}\label{sec:moment-trace}
+\inputleanmodule{ProbLib.RandomMatrix.MomentMethod.TraceMoments}
+
+\subsection{A bound for the norm}\label{sec:moment-norm}
+\inputleanmodule{ProbLib.RandomMatrix.MomentMethod.NormBound}
+
+\chapter{Deterministic equivalents}\label{chap:deterministic-equivalents}
+A deterministic equivalent of a random matrix is a deterministic matrix with asymptotically the same entries, bilinear forms and normalised traces. The chapter develops this notion and applies it to sample covariance matrices and to ridge regression.
+
+\section{The notion and its calculus}\label{sec:part-deteq}
+Two families of matrices are asymptotically equivalent, \cref{def:asymptotic-equivalent}, if the traces of their difference against all deterministic matrices of trace norm at most one tend to zero in probability. Bilinear forms and normalised traces are special cases. The operator norm of the difference need not tend to zero. The product of two equivalents is an equivalent of the product if the factors are independent and their norms are bounded, \cref{thm:asymptotic-equivalent-independent-product}, but not in general, \cref{prop:asymptotic-equivalent-product-false}.
+
+\subsection{Definition}\label{sec:deteq-basic}
+\inputleanmodule{ProbLib.RandomMatrix.DeterministicEquivalent.Basic}
+
+\subsection{Calculus}\label{sec:deteq-calculus}
+\inputleanmodule{ProbLib.RandomMatrix.DeterministicEquivalent.Calculus}
+
+\section{Sample covariance matrices}\label{sec:part-deteq-covariance}
+Let $X$ have $N$ independent rows with second moment matrix $\Sigma$, and let quadratic forms in each row concentrate, \cref{def:sample-matrix}. Let $\|\Sigma\|$ and the ratio of dimension and sample size be bounded. The resolvent of $N^{-1}X^*X$ has a deterministic equivalent that depends on $\Sigma$ and on one number, the solution of Silverstein's equation, \cref{thm:sample-covariance-resolvent-equivalent}. \cref{thm:sample-covariance-resolvent-equivalent-rate} bounds the error by $CN^{-1/2}$. This order cannot be improved for bilinear forms, and for normalised traces the error is smaller. Neither is proved here. The limit of the eigenvalue distribution, in particular the Marchenko--Pastur law, \cref{thm:marchenko-pastur}, follows.
+
+\subsection{The leave-one-out estimate}\label{sec:deteq-leave-one-out}
+\inputleanmodule{ProbLib.RandomMatrix.DeterministicEquivalent.LeaveOneOut}
+
+\subsection{The equivalent of the resolvent}\label{sec:deteq-covariance}
+\inputleanmodule{ProbLib.RandomMatrix.DeterministicEquivalent.SampleCovariance}
+
+\subsection{The square of the resolvent}\label{sec:resolvent-square}
+\inputleanmodule{ProbLib.RandomMatrix.DeterministicEquivalent.ResolventSquare}
+
+\subsection{The limiting spectral distribution}\label{sec:deteq-spectral}
+\inputleanmodule{ProbLib.RandomMatrix.DeterministicEquivalent.SpectralDistribution}
+
+\section{Ridge regression}\label{sec:part-ridge}
+The risk of ridge regression contains products of two resolvents of the same sample covariance matrix. The equivalent of such a product is not the product of the equivalents, \cref{thm:two-resolvent}. The section computes the correction and obtains the asymptotic bias and variance, \cref{thm:ridge-risk}, in terms of an effective regularisation parameter.
+
+\subsection{The ridge scale}\label{sec:ridge-scale}
+\inputleanmodule{ProbLib.RandomMatrix.DeterministicEquivalent.RidgeScale}
+
+\subsection{Two resolvents}\label{sec:two-resolvents}
+\inputleanmodule{ProbLib.RandomMatrix.DeterministicEquivalent.TwoResolvent}
+
+\subsection{Real data}\label{sec:deteq-real-data}
+\inputleanmodule{ProbLib.RandomMatrix.DeterministicEquivalent.RealData}
+
+\subsection{Effective ridge and degrees of freedom}\label{sec:effective-ridge}
+In high dimension, ridge regression with parameter $\lambda$ on data behaves like ridge regression on the population with a larger parameter $\kappa$. The number $\kappa$ solves a scalar equation that contains the degrees of freedom, \cref{def:effective-ridge}.
+\inputleanmodule{ProbLib.RandomMatrix.DeterministicEquivalent.EffectiveRidge}
+
+\subsection{Bias and variance}\label{sec:ridge-risk}
+\inputleanmodule{ProbLib.RandomMatrix.DeterministicEquivalent.Ridge}
+
+\chapter{Dyson Brownian motion}\label{chap:dyson}
+Dyson Brownian motion describes $N$ ordered particles on the line that repel each other and move with independent noise. For two values of the strength $\beta$ of the interaction, the particles have the law of the eigenvalues of a matrix with Brownian entries. The chapter proves the existence of the motion and this relation.
+
+\section{The equation and its solution}\label{sec:part-dyson-equation}
+The equation is $dX_i=\sqrt{\frac2{\beta N}}\,dW_i+\frac1N\sum_{j\ne i}\frac{dt}{X_i-X_j}$, written as an integral equation for each path, \cref{def:dyson-path}. For $\beta\ge1$ and distinct starting points it has a solution for all times without collisions by \cref{cor:dyson-exists}. For a given Brownian motion use \cref{thm:dyson-brownian-motion-exists}. A path is determined by its starting point and the noise, \cref{thm:dyson-path-unique}. Starting points that coincide are not covered.
+
+\subsection{The equation}\label{sec:dyson-path}
+\inputleanmodule{ProbLib.RandomMatrix.DysonBrownian.Path}
+
+\subsection{Regularised repulsion}\label{sec:dyson-regularization}
+\inputleanmodule{ProbLib.RandomMatrix.DysonBrownian.Regularization}
+
+\subsection{The logarithmic energy}\label{sec:dyson-energy}
+The logarithmic energy is large when two particles are close. Its expected growth is bounded uniformly in the regularisation of the repulsion, \cref{thm:energy-lyapunov}, and this excludes collisions.
+\inputleanmodule{ProbLib.RandomMatrix.DysonBrownian.Energy}
+
+\subsection{Existence without collisions}\label{sec:dyson-existence}
+\inputleanmodule{ProbLib.RandomMatrix.DysonBrownian.Existence}
+
+\section{Matrix-valued diffusions}\label{sec:part-matrix-diffusion}
+Let $U$ be a GOE matrix ($\beta=1$) or a GUE matrix ($\beta=2$). Let $A$ be Hermitian with distinct eigenvalues and real in the GOE case. The ordered eigenvalues of $A+\sqrt t\,U$ have the time-$t$ law of Dyson Brownian motion started at the eigenvalues of $A$, \cref{thm:dyson}. Independent Gaussian increments give the joint law at several times, \cref{thm:dyson-multi-time}. The Brownian motion driving the eigenvalues is not constructed from the matrix.
+
+\subsection{The radial part of the Laplacian}\label{sec:radial-part}
+On functions that depend only on the eigenvalues, the generator of matrix-valued Brownian motion is equal to the generator of Dyson Brownian motion, \cref{thm:radial-part}. This identity is the source of the repulsion.
+\inputleanmodule{ProbLib.RandomMatrix.DysonBrownian.RadialPart}
+
+\subsection{Matrix-valued Brownian motion and its eigenvalues}\label{sec:eigenvalue-kernel}
+For a Gaussian ensemble $U$ let $\kappa_{a,b}(v,\cdot)$ be the law of the ordered eigenvalues of $a\operatorname{diag}(v)+bU$, \cref{def:eigenvalue-kernel}. These kernels satisfy the composition law of \cref{thm:eigenvalue-kernel-comp}. At time zero they sort the input in decreasing order, so they act as the identity on the ordered chamber.
+\inputleanmodule{ProbLib.RandomMatrix.DysonBrownian.EigenvalueKernel}
+
+\subsection{Dyson's theorem}\label{sec:eigenvalue-law}
+\inputleanmodule{ProbLib.RandomMatrix.DysonBrownian.EigenvalueLaw}
+
+\subsection{The law at several times}\label{sec:dyson-multi-time}
+\inputleanmodule{ProbLib.RandomMatrix.DysonBrownian.MultiTime}
+
+\chapter{Local laws}\label{chap:local-laws}
+A local law compares the Green function with the solution of the quadratic vector equation at distances from the real line that tend to zero, almost down to the typical distance $N^{-1}$ of neighbouring eigenvalues. It holds with overwhelming probability and gives information on single eigenvalues and eigenvectors. The first section treats energies in the bulk, and the second one all energies. The third section proves the isotropic law, for arbitrary deterministic vectors, and the delocalisation of eigenvectors. The fourth applies the results to variances with equal row sums and to the Gaussian ensembles.
+
+\section{The local law in the bulk}\label{sec:part-local-law}
+The main result is \cref{thm:local-law-bulk-primitive}. With $\eta=\operatorname{Im}z\ge N^{-1+\gamma}$, the entries of the Green function have an error of order $(N\eta)^{-1/2}$, and averages of diagonal entries have the smaller error $(N\eta)^{-1}$, up to factors $N^\varepsilon$. The proof starts at large $\eta$ and decreases $\eta$ in small steps. At each step the equation excludes intermediate sizes of the error. Consequences are the number of eigenvalues in short intervals, and the rigidity of eigenvalues, \cref{cor:rigidity-bulk-matrix}. Delocalisation of eigenvectors in the bulk, \cref{cor:delocalization-bulk-matrix}, is proved in \cref{sec:local-delocalization}.
+
+\subsection{Matrices with a primitive variance profile}\label{sec:primitive-wigner-type}
+\inputleanmodule{ProbLib.RandomMatrix.Model.PrimitiveWignerType}
+
+\subsection{Large deviations for the Green function}\label{sec:local-large-deviation}
+\inputleanmodule{ProbLib.RandomMatrix.LocalLaw.LargeDeviation}
+
+\subsection{The self-consistent equation}\label{sec:local-self-consistent}
+\inputleanmodule{ProbLib.RandomMatrix.LocalLaw.SelfConsistent}
+
+\subsection{Centred inverse diagonal entries}\label{sec:local-centred-inverse}
+The error in the equation is a sum of terms that have conditional mean zero, given the matrix without one row and column. They are written here as centred inverses of diagonal entries of the Green function, the form to which fluctuation averaging applies.
+\inputleanmodule{ProbLib.RandomMatrix.LocalLaw.CentredInverse}
+
+\subsection{Fluctuation averaging for the Green function}\label{sec:local-fluctuation-averaging}
+\inputleanmodule{ProbLib.RandomMatrix.LocalLaw.FluctuationAveraging}
+
+\subsection{Bounds for the error in the equation}\label{sec:local-error-bounds}
+\inputleanmodule{ProbLib.RandomMatrix.LocalLaw.ErrorBounds}
+
+\subsection{The local law at large height}\label{sec:local-largeheight}
+\inputleanmodule{ProbLib.RandomMatrix.LocalLaw.LargeHeight}
+
+\subsection{The continuity argument}\label{sec:local-continuity}
+\inputleanmodule{ProbLib.RandomMatrix.LocalLaw.Continuity}
+
+\subsection{Linear stability as a hypothesis}\label{sec:linear-stability}
+\inputleanmodule{ProbLib.RandomMatrix.LocalLaw.LinearStability}
+
+\subsection{The local law in the bulk}\label{sec:local-bulk}
+For Corollary 1.8 of the Wigner-type paper take $L=1$, so every variance is at least $p/N$. A positive density lower bound on a nondegenerate interval containing the energy then suffices by \cref{lem:qve-bulk-point-of-density,lem:primitive-wigner-type-lower-bound}.
+\inputleanmodule{ProbLib.RandomMatrix.LocalLaw.Bulk}
+
+\subsection{Uniformity in the spectral parameter}\label{sec:local-uniform}
+The bounds of the previous subsection hold at each fixed spectral parameter. Here they are shown to hold at all parameters of a bounded domain on one event.
+\inputleanmodule{ProbLib.RandomMatrix.LocalLaw.Uniform}
+
+\subsection{Counting eigenvalues in the bulk}\label{sec:local-counting}
+\inputleanmodule{ProbLib.RandomMatrix.LocalLaw.Counting}
+
+\subsection{Rigidity of bulk eigenvalues}\label{sec:local-rigidity}
+\inputleanmodule{ProbLib.RandomMatrix.LocalLaw.Rigidity}
+
+\section{The local law on the whole spectrum}\label{sec:part-local-law-whole}
+Near edges and small minima of the density the equation is less stable, and the bulk argument fails. The cubic equation of \cref{sec:part-small-density} takes its place. The main result is \cref{thm:local-law-gap}, whose error is explicit in terms of the density and the size of a nearby gap. It assumes that the solution is bounded. Consequences are the absence of eigenvalues in gaps, \cref{thm:no-eigenvalues-in-gap}, and a bound for the number of eigenvalues below every energy, \cref{thm:counting-gap}. The norm of the matrix is bounded by a constant without the assumption on the solution, \cref{thm:norm-constant}.
+
+\subsection{Closeness to the solution on a grid of heights}\label{sec:cubic-continuity}
+This subsection fixes a grid of heights and proves a first, rough bound along it. The cubic inequality excludes intermediate sizes of the bad component, so it remains small from one grid point to the next.
+\inputleanmodule{ProbLib.RandomMatrix.LocalLaw.CubicContinuity}
+
+\subsection{The bootstrap with a cubic equation}\label{sec:cubic-bootstrap}
+The rough bound is improved in several rounds, since a better bound for the Green function gives a better bound for the error in the equation. Edges, minima and gaps need no separate treatment.
+\inputleanmodule{ProbLib.RandomMatrix.LocalLaw.CubicBootstrap}
+
+\subsection{The local law near edges and small gaps}\label{sec:local-law-whole}
+\inputleanmodule{ProbLib.RandomMatrix.LocalLaw.WholeSpectrum}
+
+\subsection{A constant bound for the norm}\label{sec:constant-norm}
+\inputleanmodule{ProbLib.RandomMatrix.LocalLaw.ConstantNorm}
+
+\subsection{The local law away from the spectrum}\label{sec:outside-law}
+Let the variances be at most $C/N$. The support of the density of states lies in $[-2\sqrt C,2\sqrt C]$. For bounded spectral parameters with $|z|\ge2\sqrt C+1$ the variances need no lower bound, and the solution need not be bounded on the spectrum. Internal gaps are not covered here.
+\inputleanmodule{ProbLib.RandomMatrix.LocalLaw.OutsideLaw}
+
+\subsection{Large spectral parameters}\label{sec:large-parameter}
+For large $|z|$ the errors decrease with $|z|$, and there is no lower limit for the imaginary part of $z$.
+\inputleanmodule{ProbLib.RandomMatrix.LocalLaw.LargeParameter}
+
+\subsection{The error in terms of the gap}\label{sec:gap-size}
+The errors were expressed by the coefficients of the cubic equation. They are bounded here by functions of the density and of the length of an interval that does not meet the support.
+\inputleanmodule{ProbLib.RandomMatrix.LocalLaw.GapSize}
+
+\subsection{The local law for all spectral parameters}\label{sec:full-law}
+Theorem 1.7 of the Wigner-type paper is given by \cref{thm:local-law-gap} and the improvement \cref{thm:local-law-in-gap} inside gaps.
+\inputleanmodule{ProbLib.RandomMatrix.LocalLaw.FullLaw}
+
+\subsection{No eigenvalues in gaps}\label{sec:no-eigenvalues}
+\inputleanmodule{ProbLib.RandomMatrix.LocalLaw.NoEigenvalues}
+
+\subsection{Counting eigenvalues on the whole spectrum}\label{sec:spectrum-counting}
+\inputleanmodule{ProbLib.RandomMatrix.LocalLaw.SpectrumCounting}
+
+\subsection{One event for all energies}\label{sec:counting-uniform}
+\inputleanmodule{ProbLib.RandomMatrix.LocalLaw.CountingUniform}
+
+\subsection{The error of rigidity}\label{sec:rigidity-error}
+\inputleanmodule{ProbLib.RandomMatrix.LocalLaw.RigidityError}
+
+\subsection{Rigidity for one matrix}\label{sec:rigidity-one-matrix}
+\inputleanmodule{ProbLib.RandomMatrix.LocalLaw.RigidityOneMatrix}
+
+\subsection{Rigidity up to the edges}\label{sec:rigidity-edge}
+For (1.35) we use a fixed neighbourhood of each extreme edge inside the support; in the paper its length is $N^{\gamma-2/3}$ with $\gamma$ small. For (1.36) the margin uses the gap length capped at one and must be sufficiently small. Since the margin is at most $N^{\gamma-3/5}$, this holds for all gaps at large $N$ if $\gamma<3/5$.
+\inputleanmodule{ProbLib.RandomMatrix.LocalLaw.RigidityEdge}
+
+\section{The isotropic local law}\label{sec:part-isotropic-law}
+
+The local laws bound the entries of $G(z)-\operatorname{diag}(m(z))$. This section bounds the quadratic form $\langle w,(G(z)-\operatorname{diag}(m(z)))v\rangle$ for arbitrary deterministic unit vectors $v$ and $w$. The input is a law for the diagonal entries only. High moments of the form are expanded in the cumulants of the entries of $H$, and the height $\operatorname{Im}z$ is lowered in small steps.
+
+\subsection{Derivatives of the isotropic form}\label{sec:isotropic-derivative-bound}
+\inputleanmodule{ProbLib.RandomMatrix.LocalLaw.IsotropicDerivBound}
+
+\subsection{The cumulant expansion of the isotropic form}\label{sec:isotropic-derivative}
+\inputleanmodule{ProbLib.RandomMatrix.LocalLaw.IsotropicDerivative}
+
+\subsection{Moments of the isotropic form}\label{sec:isotropic-moment}
+\inputleanmodule{ProbLib.RandomMatrix.LocalLaw.IsotropicMoment}
+
+\subsection{The event with a priori bounds}\label{sec:isotropic-good-event}
+\inputleanmodule{ProbLib.RandomMatrix.LocalLaw.IsotropicGoodEvent}
+
+\subsection{Bounds for the moments}\label{sec:isotropic-moment-bound}
+\inputleanmodule{ProbLib.RandomMatrix.LocalLaw.IsotropicMomentBound}
+
+\subsection{The descent in the height}\label{sec:isotropic-bootstrap}
+\inputleanmodule{ProbLib.RandomMatrix.LocalLaw.IsotropicBootstrap}
+
+\subsection{The isotropic law from the diagonal law}\label{sec:isotropic-law}
+\inputleanmodule{ProbLib.RandomMatrix.LocalLaw.IsotropicOfDiagonal}
+
+\subsection{Large spectral parameters}\label{sec:isotropic-outside}
+\inputleanmodule{ProbLib.RandomMatrix.LocalLaw.IsotropicLargeParameter}
+
+\subsection{The isotropic law for all spectral parameters}\label{sec:isotropic-local-law}
+\inputleanmodule{ProbLib.RandomMatrix.LocalLaw.IsotropicLaw}
+
+\subsection{Delocalisation in every direction}\label{sec:isotropic-delocalization}
+\inputleanmodule{ProbLib.RandomMatrix.LocalLaw.IsotropicDelocalization}
+
+\subsection{Delocalisation of eigenvectors}\label{sec:local-delocalization}
+\inputleanmodule{ProbLib.RandomMatrix.LocalLaw.Delocalization}
+
+\section{Generalised Wigner matrices and the Gaussian ensembles}\label{sec:part-generalized-wigner}
+Assume relative moment bounds and variances between $p/N$ and $C/N$. Equal variance row sums give a bounded solution, hence delocalisation and rigidity at the extreme edges. This includes the GOE. For row sums equal to one, as in the GUE, the semicircle transform gives the bulk local law and identifies the edges as $\pm2$. The Lean file \texttt{ProbLib/RandomMatrix/LocalLaw/Examples.lean} applies these results and the semicircle law to random signs, the GOE and the GUE. Its examples have no statements in this text.
+\inputleanmodule{ProbLib.RandomMatrix.LocalLaw.GeneralizedWigner}
+\inputleanmodule{ProbLib.RandomMatrix.LocalLaw.Examples}
+
+\chapter{Universality}\label{chap:universality}
+This chapter compares the eigenvalues of a matrix of Wigner type with those of the GOE or GUE. The sections up to \cref{sec:part-bulk-universality} treat the gaps in the bulk. Assume flat variances, relative moment bounds and fullness in the real or complex symmetry class. At positive bulk density, finitely many signed gaps with fixed labels, rescaled by $N$ times the density, have asymptotically the same joint law as the corresponding rescaled GOE or GUE gaps, \cref{prop:bulk-universality-labels-both}. The proof adds a small Gaussian matrix, compares the result with a Gaussian ensemble, and removes the Gaussian part again. The comparison uses a coupling at one fixed time that was written for this library, instead of the analysis of Dyson Brownian motion in the literature.
+
+\cref{sec:universality-at-the-edge} treats the largest eigenvalues by the same steps, if the solution of the quadratic vector equation is bounded at the right edge. \cref{sec:part-tracy-widom} proves that the rescaled largest eigenvalues converge to the Tracy--Widom law, first for the Gaussian ensembles and then for matrices of Wigner type.
+
+\section{Deformed Gaussian matrices}\label{sec:part-deformed}
+The matrices of this section are $H=\operatorname{diag}(V)+\sqrt t\,U$ with a deterministic vector $V$ that is regular near an energy, \cref{def:regular-near}, and a GUE or GOE matrix $U$. Their Green function is close to an explicit diagonal matrix that depends on one number. \cref{thm:deformed-law} bounds all moments of the error, and \cref{thm:deformed-expected-law} gives a better bound for the expectation. Integration by parts replaces the expansions of the general local law.
+
+\subsection{The deformed equation}\label{sec:deformed-equation}
+\inputleanmodule{ProbLib.RandomMatrix.Universality.DeformedEquation}
+
+\subsection{A moment inequality for the error}\label{sec:deformed-moment}
+\inputleanmodule{ProbLib.RandomMatrix.Universality.DeformedMoment}
+
+\subsection{Stability of the deformed equation}\label{sec:deformed-stability}
+\inputleanmodule{ProbLib.RandomMatrix.Universality.DeformedStability}
+
+\subsection{The deformed local law}\label{sec:deformed-law}
+\inputleanmodule{ProbLib.RandomMatrix.Universality.DeformedLaw}
+
+\subsection{The expected deformed law}\label{sec:deformed-expectation}
+\inputleanmodule{ProbLib.RandomMatrix.Universality.DeformedExpectation}
+
+\section{Weak quantum unique ergodicity}\label{sec:part-weak-que}
+Quantum unique ergodicity means that the eigenvectors of a random matrix are evenly spread, so that $\sum_aw_a|v_a|^2$ is close to a deterministic number for every bounded weight $w$. \cref{thm:weak-que} is a weak form of this for $\operatorname{diag}(V)+\sqrt t\,U$: it bounds an expected energy, which is a trace of two resolvents. \cref{thm:eigenvector-concentration} deduces the statement for a single eigenvector.
+
+\subsection{Pairs of resolvents}\label{sec:resolvent-pair}
+This subsection expands expectations of traces with two resolvents by one integration by parts, and bounds their fluctuations by the Poincar\'e inequality.
+\inputleanmodule{ProbLib.RandomMatrix.Universality.ResolventPair}
+
+\subsection{Bounds for pairs of resolvents}\label{sec:resolvent-pair-bound}
+\inputleanmodule{ProbLib.RandomMatrix.Universality.ResolventPairBound}
+
+\subsection{The regular energy bound}\label{sec:weak-que}
+\inputleanmodule{ProbLib.RandomMatrix.Universality.WeakQUE}
+
+\subsection{Concentration of one eigenvector}\label{sec:eigenvector-concentration}
+\inputleanmodule{ProbLib.RandomMatrix.Universality.EigenvectorConcentration}
+
+\section{Static coupling}\label{sec:part-static-coupling}
+Let $V$ and $V'$ be two sequences that look alike near given labels. The section compares the eigenvalue gaps of $\operatorname{diag}(V)+\sqrt t\,U$ and $\operatorname{diag}(V')+\sqrt t\,U'$, where the two Gaussian matrices are defined on the same probability space. \cref{thm:static-coupling} shows that the gaps differ in mean by much less than $N^{-1}$ if $t$ is slightly larger than $N^{-1}$. The coupling is called static because only one time $t$ is considered. With a Gaussian ensemble as the second matrix this gives \cref{thm:gap-comparison}.
+
+\subsection{Location of eigenvalues and the far field}\label{sec:far-field}
+A weight $w$ that grows quadratically away from the energy is not bounded, but most of the sum $\sum_aw_a|v_a|^2$ is then the same for all eigenvectors near this energy. It cancels in the difference of two eigenvectors.
+\inputleanmodule{ProbLib.RandomMatrix.Universality.FarField}
+
+\subsection{The spacing of eigenvalues}\label{sec:eigenvalue-spacing}
+\inputleanmodule{ProbLib.RandomMatrix.Universality.EigenvalueSpacing}
+
+\subsection{The coupling path}\label{sec:coupling-path}
+The two sequences are joined by a path of sequences that remain regular. Near the given label the points move on straight lines, and the velocity of the path vanishes quadratically there.
+\inputleanmodule{ProbLib.RandomMatrix.Universality.CouplingPath}
+
+\subsection{Label padding}\label{sec:label-padding}
+The two eigenvalues that are compared may have different labels. Both matrices are embedded in matrices of twice the size with large additional diagonal entries, so that the two eigenvalues obtain the same label.
+\inputleanmodule{ProbLib.RandomMatrix.Universality.LabelPadding}
+
+\subsection{The velocity of the gaps}\label{sec:coupling-velocity}
+Along the path the gap between two eigenvalues with eigenvectors $v$ and $v'$ changes with the velocity $\sum_aw_a(|v_a|^2-|v'_a|^2)$. The concentration of eigenvectors shows that this is small.
+\inputleanmodule{ProbLib.RandomMatrix.Universality.CouplingVelocity}
+
+\subsection{The static coupling}\label{sec:static-coupling}
+\inputleanmodule{ProbLib.RandomMatrix.Universality.StaticCoupling}
+
+\subsection{Comparison of gaps with the Gaussian ensembles}\label{sec:gap-comparison}
+\inputleanmodule{ProbLib.RandomMatrix.Universality.GapComparison}
+
+\section{Rigidity on the scale of the coupling}\label{sec:part-coupling-rigidity}
+The static coupling needs sequences that are rigid near a label, \cref{def:rigid-near}. This means that their points near the label are evenly spaced with a given density, up to a small error. The section shows that the eigenvalues of a Wigner-type matrix in the bulk, \cref{thm:rigid-near-bulk}, and those of the Gaussian ensembles, \cref{thm:rigid-near-gaussian}, have this property with overwhelming probability.
+
+\subsection{Wigner-type matrices in the bulk}\label{sec:bulk-rigidity}
+\inputleanmodule{ProbLib.RandomMatrix.Universality.BulkRigidity}
+
+\subsection{Gaussian ensembles}\label{sec:gaussian-rigidity}
+\inputleanmodule{ProbLib.RandomMatrix.Universality.GaussianRigidity}
+
+\section{Comparison of eigenvalues with fixed labels}\label{sec:part-label-comparison}
+This section compares the eigenvalues of $H$ with those of a matrix to which a small Gaussian part has been added, without a change of the variances. \cref{thm:label-comparison} shows that expectations of smooth functions of finitely many eigenvalues with fixed labels in the bulk change little, on the scale $N^{-1}$. The proof uses the smooth versions of single eigenvalues of \cref{sec:regularized-eigenvalue} and the comparison of \cref{sec:dyson-comparison}.
+
+\subsection{Smooth functions for labelled eigenvalues}\label{sec:label-regularization}
+The parameters of the smooth version of an eigenvalue are chosen as powers of $N$, and its derivatives in the entries of the matrix are bounded on the event of the local law.
+\inputleanmodule{ProbLib.RandomMatrix.Universality.EigenvalueRegularization}
+
+\subsection{Comparison with a small Gaussian part}\label{sec:label-comparison}
+\inputleanmodule{ProbLib.RandomMatrix.Universality.LabelComparison}
+
+\section{Bulk universality}\label{sec:part-bulk-universality}
+In the complex case, fullness, \cref{def:full}, requires variance at least $q/N$ in each real unit direction for off-diagonal entries. The real diagonal entries need variance at least $q/N$. In the real case the lower bound applies to every entry. With these assumptions, \cref{prop:bulk-universality-both} compares bounded Lipschitz tests at matching label offsets, \cref{def:matching-offsets}. For Theorem 1.16, \cref{prop:bulk-universality-labels-both} chooses labels $\lceil NF(\tau)\rceil$ and $\lceil N/2\rceil$ in increasing order, where $F$ is the distribution function of the density of states. The two scale factors are $N$ times the density at the base eigenvalue and $N/\pi$ for the Gaussian reference.
+
+\subsection{The two symmetry classes}\label{sec:symmetry-class}
+\inputleanmodule{ProbLib.RandomMatrix.Model.SymmetryClass}
+
+\subsection{The density at an eigenvalue}\label{sec:local-density}
+\inputleanmodule{ProbLib.RandomMatrix.Universality.LocalDensity}
+
+\subsection{Matrices with a small Gaussian part}\label{sec:gaussian-divisible}
+A matrix with a small Gaussian part is $H+\sqrt t\,U$ with an independent Gaussian matrix $U$ and $t=N^{-1+1/8}$, up to a constant factor. For a fixed $H$ with a regular spectrum its gaps are those of the static coupling, and one integrates over $H$.
+\inputleanmodule{ProbLib.RandomMatrix.Universality.GaussianDivisible}
+
+\subsection{Removing the Gaussian part}\label{sec:gaussian-part-removal}
+The comparison of \cref{thm:label-comparison} is extended from smooth functions to bounded Lipschitz functions of the gaps.
+\inputleanmodule{ProbLib.RandomMatrix.Universality.GaussianPartRemoval}
+
+\subsection{Gaps along the interpolation}\label{sec:interpolation-gaps}
+\inputleanmodule{ProbLib.RandomMatrix.Universality.InterpolationGaps}
+
+\subsection{Universality of the gaps}\label{sec:bulk-universality}
+\inputleanmodule{ProbLib.RandomMatrix.Universality.BulkUniversality}
+
+\section{Universality at the edge}\label{sec:universality-at-the-edge}
+Let $H$ be a Wigner-type matrix of size $N$ with relative moment bounds, variances at most $C/N$, and entries that are full in the real or complex symmetry class, \cref{def:relative-moment-bounds,def:flat,def:full-in-class}; in particular the variances are at least of order $1/N$. All constants are uniform in $N$. Let $e$ be the right edge of the density of states and $\gamma$ its scale, \cref{def:right-edge}. The main result, \cref{thm:edge-universality}, compares the joint law of the numbers $\gamma N^{2/3}(\lambda_j(H)-e)$, $j<m$, with that of $N^{2/3}(\lambda_j(G)-2)$, where $G$ is a Gaussian matrix of the same size and symmetry class and $m$ is fixed. For bounded Lipschitz tests the difference of the expectations decays as a power of $N$. The solution of the quadratic vector equation is assumed to be bounded at the point $e$, \cref{def:edge-bound}. Some condition of this kind is needed, \cref{sec:edge-outlier}. The proof has two parts.
+\begin{enumerate}
+\item \emph{A small Gaussian part.} The theorem is first proved for $H+\sqrt t\,U$, where $U$ is an independent Gaussian matrix and $t$ is of order $N^{-3/10}$, \cref{thm:edge-gaussian-divisible}. As in the bulk, the proof uses a coupling at one fixed time. Subsections \ref{sec:edge-defs} to \ref{sec:edge-gaussian-part} contain this part.
+\item \emph{Removal of the Gaussian part.} The matrices $H$ and $e^{-r/2}H+\sqrt{1-e^{-r}}\,Z$ are compared, where $Z$ is Gaussian and independent of $H$, with the same variances and the same expected squares of the entries off the diagonal. For bounded test functions with bounded derivatives up to order three this is possible for $0\le r\le N^{-1/6-b}$ with any $b>0$, \cref{thm:right-edge-gaussian-comparison}. The proof replaces the number of eigenvalues in an interval by a smooth function of the matrix, whose derivatives are smaller at the edge than in the bulk. With $b=1/10$ this includes $r=N^{-3/10}$, and the Gaussian part then has a variance of the order needed in the first part.
+\end{enumerate}
+
+\subsection{Spectra with a regular right edge}\label{sec:edge-defs}
+\inputleanmodule{ProbLib.RandomMatrix.EdgeUniversality.Defs}
+
+\subsection{The critical point}\label{sec:edge-saddle}
+For $t>0$ the critical equation has a unique solution above the spectrum. This critical point and the value there depend Lipschitz continuously on the spectrum, and along an affine change of the spectrum the derivative of the critical value is a weighted average of the velocities.
+\inputleanmodule{ProbLib.RandomMatrix.EdgeUniversality.Saddle}
+\inputleanmodule{ProbLib.RandomMatrix.EdgeUniversality.SaddleDerivative}
+
+\subsection{Uniform bounds between two spectra}\label{sec:edge-segment}
+Let two spectra be rigid at the same edge with the same scale. Then the critical point is regular, uniformly on the segment between them. The leading terms of the two quantile expansions cancel. This gives the bound for the weighted mean square of the velocities that the coupling needs.
+\inputleanmodule{ProbLib.RandomMatrix.EdgeUniversality.Segment}
+
+\subsection{The Green function at the critical value}\label{sec:edge-diagonal-law}
+The linear term of the scalar equation vanishes at the critical point, so the error in the trace of the Green function is of the order of the square root of the height. Concentration of the rows then controls all diagonal entries with high probability.
+\inputleanmodule{ProbLib.RandomMatrix.EdgeUniversality.ScalarStability}
+\inputleanmodule{ProbLib.RandomMatrix.EdgeUniversality.Schur}
+\inputleanmodule{ProbLib.RandomMatrix.EdgeUniversality.DiagonalLaw}
+
+\subsection{The energy estimate}\label{sec:edge-energy}
+Let $W$ be the diagonal matrix of the velocities of the spectrum minus the velocity of the critical value, and $P$ the imaginary part of the Green function. The mean of $\langle PWPW\rangle$ controls the velocities of all eigenvalues near the critical value. Gaussian integration by parts with two different diagonal weights gives an identity in which the velocity of the critical value cancels. Ward identities and the Cauchy--Schwarz inequality bound the remaining terms.
+\inputleanmodule{ProbLib.RandomMatrix.EdgeUniversality.EnergyIdentity}
+\inputleanmodule{ProbLib.RandomMatrix.EdgeUniversality.EnergyBounds}
+\inputleanmodule{ProbLib.RandomMatrix.EdgeUniversality.Energy}
+
+\subsection{Coupling of two spectra}\label{sec:edge-coupling}
+Two rigid spectra with the same edge and scale are joined by a segment, and the same Gaussian matrix is added to each point of it. The energy estimate bounds the velocities of the eigenvalues relative to the critical value, as long as they are close to it. Therefore the signed difference of each eigenvalue and the critical value is cut off at $\pm\eta$. The cut-off differences at the two ends of the segment are close in mean, and no information about the eigenvalues along the segment is needed.
+\inputleanmodule{ProbLib.RandomMatrix.EdgeUniversality.Velocity}
+\inputleanmodule{ProbLib.RandomMatrix.EdgeUniversality.Coupling}
+
+\subsection{Rigidity and the position of the edge}\label{sec:edge-matching}
+Let the variances be at most $C/N$ and at least $p/N$, and assume relative moment bounds. With high probability the spectrum is rigid at its right edge, \cref{thm:measure-edge-rigid}. The solution of the quadratic vector equation is assumed to be bounded only at the edge, \cref{def:edge-bound}. This gives the local law on vertical lines near the edge, and hence the number of eigenvalues above each point there. The coupling is centred at the critical value, which depends on the random eigenvalues. With high probability this value is close to a deterministic number, the right edge that belongs to the variances of $H+\sqrt t\,U$, \cref{thm:measure-edge-match}.
+\inputleanmodule{ProbLib.RandomMatrix.EdgeUniversality.Rigidity}
+\inputleanmodule{ProbLib.RandomMatrix.EdgeUniversality.ExteriorLaw}
+\inputleanmodule{ProbLib.RandomMatrix.EdgeUniversality.EdgeSpacing}
+\inputleanmodule{ProbLib.RandomMatrix.EdgeUniversality.ExteriorTrace}
+\inputleanmodule{ProbLib.RandomMatrix.EdgeUniversality.Matching}
+
+\subsection{Matrices with a small Gaussian part}\label{sec:edge-gaussian-part}
+A Gaussian matrix is rescaled so that its spectrum has the same edge scale as the given matrix. The coupling applies to the two spectra after a translation. With high probability the first eigenvalues of the Gaussian matrix lie well inside the window, and there the cut-off has no effect.
+\inputleanmodule{ProbLib.RandomMatrix.EdgeUniversality.GaussianReference}
+\inputleanmodule{ProbLib.RandomMatrix.EdgeUniversality.Unclip}
+\inputleanmodule{ProbLib.RandomMatrix.EdgeUniversality.GaussianDivisible}
+
+\subsection{Regularity at the right edge}\label{sec:edge-regularity}
+This subsection collects the probabilistic input for the second part of the proof: a label behind the first $m$ whose predicted position is still close to the edge, and one event of high probability on which all estimates hold.
+\inputleanmodule{ProbLib.RandomMatrix.EdgeUniversality.TopLabels}
+\inputleanmodule{ProbLib.RandomMatrix.EdgeUniversality.Regularity}
+
+\subsection{Eigenvalues from counts in a finite interval}\label{sec:edge-regularization}
+\inputleanmodule{ProbLib.RandomMatrix.EdgeUniversality.EigenvalueRegularization}
+
+\subsection{Resolvent differences and entry derivatives}\label{sec:edge-derivatives}
+\inputleanmodule{ProbLib.RandomMatrix.EdgeUniversality.ResolventDifference}
+\inputleanmodule{ProbLib.RandomMatrix.EdgeUniversality.EigenvalueDerivatives}
+
+\subsection{Comparison of the top eigenvalues}\label{sec:edge-comparison}
+\inputleanmodule{ProbLib.RandomMatrix.EdgeUniversality.Comparison}
+
+\subsection{Universality of the largest eigenvalues}\label{sec:edge-main}
+\inputleanmodule{ProbLib.RandomMatrix.EdgeUniversality.GaussianComparison}
+
+\subsection{One exceptional row}\label{sec:edge-outlier}
+If the entries in one row have larger variances than all others, the right edge can lie far above the second eigenvalue. \cref{thm:edge-outlier} gives Gaussian matrices for which this happens with probability at least $3/4$, although they satisfy all other assumptions of \cref{thm:edge-universality} with fixed constants. A bounded Lipschitz function of the second rescaled eigenvalue then has expectations that differ from those of the GOE by at least $1/2$. The bound at the edge can therefore not be omitted from the comparison of joint laws, whatever the rate.
+\inputleanmodule{ProbLib.RandomMatrix.EdgeUniversality.Outlier}
+
+\section{The Tracy--Widom limit}\label{sec:part-tracy-widom}
+The rescaled largest eigenvalues converge in distribution to the Tracy--Widom law of \cref{sec:tracy-widom-law}, for the GOE and the GUE in \cref{thm:tw-gaussian} and for Wigner-type matrices in \cref{cor:tw-wigner}, under the assumptions of \cref{sec:universality-at-the-edge}. For the Gaussian ensembles the proof has three steps. The matrix is replaced by a tridiagonal matrix whose ordered eigenvalues have the same joint law. The tridiagonal matrices of all sizes are constructed from one Brownian motion. The path of \cref{def:tw-noise-path} is made of partial sums of their entries, after the deterministic profile of the entries next to the diagonal is subtracted. It converges locally uniformly in probability to $2B/\sqrt\beta$. The deterministic theorem \cref{lem:tw-deterministic} then gives the limit of the eigenvalues. The general case follows from \cref{thm:edge-universality}.
+
+\subsection{The tridiagonal model}\label{sec:tridiagonal}
+The part of the first column below the diagonal is rotated to a coordinate axis. The remaining minor is independent of the column and keeps its law, so the step can be repeated.
+\inputleanmodule{ProbLib.RandomMatrix.Tridiagonal.Defs}
+\inputleanmodule{ProbLib.RandomMatrix.Tridiagonal.Coordinates}
+\inputleanmodule{ProbLib.RandomMatrix.Tridiagonal.Border}
+\inputleanmodule{ProbLib.RandomMatrix.Tridiagonal.Spectrum}
+
+\subsection{One Brownian motion for all sizes}\label{sec:tracy-widom-coupling}
+\inputleanmodule{ProbLib.RandomMatrix.TracyWidom.RowCoupling}
+\inputleanmodule{ProbLib.RandomMatrix.TracyWidom.BlockNoise}
+\inputleanmodule{ProbLib.RandomMatrix.TracyWidom.NoiseMoments}
+\inputleanmodule{ProbLib.RandomMatrix.TracyWidom.LocalNoise}
+\inputleanmodule{ProbLib.RandomMatrix.TracyWidom.Coupling}
+
+\subsection{The limit for the Gaussian ensembles}\label{sec:tracy-widom-gaussian}
+\inputleanmodule{ProbLib.RandomMatrix.TracyWidom.GaussianLimit}
+
+\subsection{The limit for Wigner-type matrices}\label{sec:tracy-widom-wigner}
+\inputleanmodule{ProbLib.RandomMatrix.TracyWidom.WignerLimit}

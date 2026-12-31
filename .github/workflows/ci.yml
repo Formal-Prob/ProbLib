@@ -1,0 +1,50 @@
+# Checks every push to `main` and every pull request with the commands listed in CONTRIBUTING.md.
+# Each action is pinned to a commit; Dependabot proposes updates.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  source:
+    name: Source rules
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 scripts/lint.py
+
+  build:
+    name: Build, test, lint, axioms, blueprint
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The library and Mathlib take about 10 GB of the runner's disk, so remove tools not used here.
+      - run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+      # Installs the Lean version of `lean-toolchain`, gets the compiled Mathlib, and keeps `.lake`
+      # for the next run.
+      - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1.8.0
+        with:
+          auto-config: false
+          build: true
+          test: true
+          lint: true
+      - name: Axiom check
+        run: lake env lean Audit/Axioms.lean
+      - name: Blueprint
+        run: lake build :blueprint
