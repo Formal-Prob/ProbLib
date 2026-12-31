@@ -1,0 +1,10 @@
+/.lake/
+/.build/
+/site/
+/tmp/
+# What LaTeX writes beside web.tex
+/blueprint/src/web.*
+!/blueprint/src/web.tex
+/CLAUDE.local.md
+.DS_Store
+__pycache__/

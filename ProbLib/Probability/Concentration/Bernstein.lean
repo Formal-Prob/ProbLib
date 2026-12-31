@@ -1,8 +1,54 @@
 /-
 Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: The Tau Ceti contributors
+Authors: The Tau Ceti contributors, The ProbLib contributors
 -/
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
+public import Mathlib.Probability.Independence.Basic
+public import Mathlib.Probability.Moments.Basic
+
+import Architect
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Convex.Deriv
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+
+/-!
+# Bernstein's inequality
+
+Let `X i` be independent real random variables with mean zero, finite second moments and `X i ≤ b`
+almost surely, and let `v = ∑ i, E (X i) ^ 2`. Bernstein's inequality bounds the probability that
+`∑ i, X i` is at least `ε` by `exp (-ε ^ 2 / (2 * (v + b * ε / 3)))`.
+
+## Main statements
+
+* `Real.exp_le_one_add_add_sq_div_of_le`: the quadratic majorant of the exponential.
+* `Real.le_exp_neg_sq_div_of_forall_le_exp_mul_exp`: the optimal exponent.
+* `ProbabilityTheory.iIndepFun.mgf_sum_le_exp_of_ae_le`: the moment-generating function of the sum.
+* `ProbabilityTheory.iIndepFun.measureReal_sum_ge_le_of_ae_le`: the upper tail.
+* `ProbabilityTheory.iIndepFun.measureReal_abs_sum_ge_le_of_abs_le`: both tails.
+
+## References
+
+* [S. Boucheron, G. Lugosi, P. Massart, *Concentration Inequalities: A Nonasymptotic Theory of
+  Independence*][boucheron_lugosi_massart2013], §2.8
+
+## Sources
+
+Adapted from TauCeti, commit 5d07c80, files `Probability/Moments/Bernstein/Basic.lean`,
+`Probability/Moments/Basic.lean` and `Analysis/SpecialFunctions/Exp/QuadraticBound.lean` in
+`TauCeti/`; modified by the ProbLib contributors.
+-/
+
+public section
+
+open MeasureTheory ProbabilityTheory Real
+
+/-! ### The exponential function -/
+
+namespace Real
 
 /-- The Padé-type bound `6 + 2 t ≤ exp t * (6 - 4 t + t ^ 2)` for every real `t`: the difference of
 the two sides is convex, with second derivative `exp t * t ^ 2`, and is critical at `0`, where it
@@ -31,7 +77,12 @@ private theorem six_add_two_mul_le_exp_mul (t : ℝ) :
 
 /-- **Bernstein's exponential bound.** If `x ≤ c` with `c < 3`, then
 `exp x ≤ 1 + x + x ^ 2 / (2 * (1 - c / 3))`. Only an upper bound on `x` is needed, and it may be
-negative; for `x ≤ 0 ≤ c` the bound `Real.exp_le_one_add_add_sq_div_two_of_nonpos` is sharper. -/
+negative. -/
+@[blueprint "lem:exp-quadratic"
+  (title := /-- Quadratic majorant of the exponential -/)
+  (statement := /-- If $x\le c<3$, then $e^x\le1+x+\frac{x^2}{2(1-c/3)}$. -/)
+  (proof := /-- The inequality $6+2t\le e^t(6-4t+t^2)$ holds because the difference is convex with a critical point at $0$. Put $t=-x$ to get the case $c=x$. The bound increases with $c$. -/)
+  (latexEnv := "lemma")]
 theorem exp_le_one_add_add_sq_div_of_le {x c : ℝ} (hxc : x ≤ c) (hc3 : c < 3) :
     exp x ≤ 1 + x + x ^ 2 / (2 * (1 - c / 3)) := by
   have h6 : 0 < 6 - 2 * x := by linarith
@@ -55,7 +106,12 @@ most the Chernoff bound `exp (-t * ε) * exp (v * t ^ 2 / (2 * (1 - t * b / 3)))
 with `t * b < 3`, then `p ≤ exp (-ε ^ 2 / (2 * (v + b * ε / 3)))`, the value of that bound at
 `t = ε / (v + b * ε / 3)` when `0 < v`, and at `t = 3 / (2 * b)` when `v = 0 < b * ε`. When
 `v + b * ε / 3 ≤ 0` the right side is at least `1`. -/
-theorem TauCeti.le_exp_neg_sq_div_of_forall_le_exp_mul_exp {p v b ε : ℝ} (hv : 0 ≤ v)
+@[blueprint "lem:bernstein-exponent"
+  (title := /-- Optimal exponent in Bernstein's inequality -/)
+  (statement := /-- Let $v,\varepsilon\ge0$. If $p\le\exp\bigl(-t\varepsilon+\frac{vt^2}{2(1-tb/3)}\bigr)$ for every $t\ge0$ with $tb<3$, then $p\le\exp\bigl(-\frac{\varepsilon^2}{2(v+b\varepsilon/3)}\bigr)$. -/)
+  (proof := /-- Take $t=\varepsilon/(v+b\varepsilon/3)$ if $v>0$, and $t=3/(2b)$ if $v=0<b\varepsilon$. If $v+b\varepsilon/3\le0$, the right-hand side is at least $1$ and $t=0$ suffices. -/)
+  (latexEnv := "lemma")]
+theorem le_exp_neg_sq_div_of_forall_le_exp_mul_exp {p v b ε : ℝ} (hv : 0 ≤ v)
     (hε : 0 ≤ ε)
     (h : ∀ t, 0 ≤ t → t * b < 3 → p ≤ exp (-t * ε) * exp (v * t ^ 2 / (2 * (1 - t * b / 3)))) :
     p ≤ exp (-ε ^ 2 / (2 * (v + b * ε / 3))) := by
@@ -95,10 +151,23 @@ theorem TauCeti.le_exp_neg_sq_div_of_forall_le_exp_mul_exp {p v b ε : ℝ} (hv 
   field_simp
   ring
 
+end Real
+
+/-! ### One variable -/
+
+variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
+
+namespace MeasureTheory.MemLp
+
 /-- **Integrating a quadratic majorant of the exponential.** If `X` is square integrable and
 `exp (t X) ≤ 1 + t X + k X²` almost surely, then
 `E exp (t X) ≤ exp (t E X + k E X²)`. This is the integration step of Bernstein-type
 moment-generating-function bounds, which differ only in the pointwise majorant. -/
+@[blueprint "lem:mgf-quadratic"
+  (title := /-- Integrating a quadratic majorant -/)
+  (statement := /-- Let $X$ be square integrable on a probability space and $e^{tX}\le1+tX+kX^2$ almost surely. Then $\mathbb Ee^{tX}\le\exp(t\,\mathbb EX+k\,\mathbb EX^2)$. -/)
+  (proof := /-- Integrate and use $1+x\le e^x$. -/)
+  (latexEnv := "lemma")]
 theorem mgf_le_exp_of_ae_exp_le_quadratic [IsProbabilityMeasure μ] {X : Ω → ℝ} {t k : ℝ}
     (hX : MemLp X 2 μ) (h : ∀ᵐ ω ∂μ, exp (t * X ω) ≤ 1 + t * X ω + k * X ω ^ 2) :
     mgf X μ t ≤ exp (t * μ[X] + k * ∫ ω, X ω ^ 2 ∂μ) := by
@@ -121,13 +190,22 @@ theorem mgf_le_exp_of_ae_exp_le_quadratic [IsProbabilityMeasure μ] {X : Ω → 
 /-- **Bernstein's moment-generating-function bound.** If `X` has mean zero, a finite second
 moment and `X ≤ b` almost surely, then for `0 ≤ t` with `t * b < 3`,
 `E exp (t X) ≤ exp (E X² * t ^ 2 / (2 * (1 - t * b / 3)))`. -/
+@[blueprint "lem:mgf-bernstein"
+  (title := /-- Moment-generating function of a variable bounded above -/)
+  (statement := /-- Let $X$ be square integrable on a probability space with $\mathbb EX=0$ and $X\le b$ almost surely. Then $\mathbb Ee^{tX}\le\exp\bigl(\frac{t^2\,\mathbb EX^2}{2(1-tb/3)}\bigr)$ for $t\ge0$ with $tb<3$. -/)
+  (proof := /-- \cref{lem:mgf-quadratic} with the majorant of \cref{lem:exp-quadratic}. -/)
+  (latexEnv := "lemma")]
 theorem mgf_le_exp_of_ae_le [IsProbabilityMeasure μ] {X : Ω → ℝ} {b t : ℝ}
     (hX : MemLp X 2 μ) (hmean : μ[X] = 0) (hb : ∀ᵐ ω ∂μ, X ω ≤ b) (ht : 0 ≤ t)
     (htb : t * b < 3) :
     mgf X μ t ≤ exp ((∫ ω, X ω ^ 2 ∂μ) * t ^ 2 / (2 * (1 - t * b / 3))) := by
   set k : ℝ := t ^ 2 / (2 * (1 - t * b / 3))
   have hpt : ∀ᵐ ω ∂μ, exp (t * X ω) ≤ 1 + t * X ω + k * X ω ^ 2 :=
-    hb.mono fun ω hω ↦ exp_mul_le_one_add_mul_add_mul_sq_of_le hω ht htb
+    hb.mono fun ω hω ↦ by
+      have h := exp_le_one_add_add_sq_div_of_le (mul_le_mul_of_nonneg_left hω ht) htb
+      convert h using 2
+      unfold k
+      ring
   calc mgf X μ t ≤ exp (t * μ[X] + k * ∫ ω, X ω ^ 2 ∂μ) :=
         hX.mgf_le_exp_of_ae_exp_le_quadratic hpt
     _ = exp ((∫ ω, X ω ^ 2 ∂μ) * t ^ 2 / (2 * (1 - t * b / 3))) := by
@@ -136,18 +214,36 @@ theorem mgf_le_exp_of_ae_le [IsProbabilityMeasure μ] {X : Ω → ℝ} {b t : �
         simp only [k]
         ring
 
+end MeasureTheory.MemLp
+
+/-! ### Sums of independent variables -/
+
+namespace ProbabilityTheory.iIndepFun
+
 /-- **Bernstein's moment-generating-function bound for independent sums.** If the `Xᵢ`, `i ∈ s`,
 are independent with mean zero, finite second moments and `Xᵢ ≤ b` almost surely, then for
 `0 ≤ t` with `t * b < 3` the moment-generating function of `∑ i ∈ s, Xᵢ` at `t` is at most
 `exp (v * t ^ 2 / (2 * (1 - t * b / 3)))`, where `v = ∑ i ∈ s, E Xᵢ²`. -/
+@[blueprint "lem:mgf-bernstein-sum"
+  (title := /-- Moment-generating function of a sum -/)
+  (statement := /-- Let $X_i$, $i\in s$, be independent and square integrable with $\mathbb EX_i=0$ and $X_i\le b$ almost surely, and $v=\sum_{i\in s}\mathbb EX_i^2$. Then $\mathbb E\exp\bigl(t\sum_{i\in s}X_i\bigr)\le\exp\bigl(\frac{vt^2}{2(1-tb/3)}\bigr)$ for $t\ge0$ with $tb<3$. -/)
+  (proof := /-- Multiply the bounds of \cref{lem:mgf-bernstein}. -/)
+  (latexEnv := "lemma")]
 theorem mgf_sum_le_exp_of_ae_le {ι : Type*} {X : ι → Ω → ℝ} (h_indep : iIndepFun X μ)
     {s : Finset ι} {b t : ℝ} (hX : ∀ i ∈ s, MemLp (X i) 2 μ) (hmean : ∀ i ∈ s, μ[X i] = 0)
     (hb : ∀ i ∈ s, ∀ᵐ ω ∂μ, X i ω ≤ b) (ht : 0 ≤ t) (htb : t * b < 3) :
     mgf (fun ω ↦ ∑ i ∈ s, X i ω) μ t ≤
       exp ((∑ i ∈ s, ∫ ω, X i ω ^ 2 ∂μ) * t ^ 2 / (2 * (1 - t * b / 3))) := by
   have : IsProbabilityMeasure μ := h_indep.isProbabilityMeasure
-  have hprod : mgf (fun ω ↦ ∑ i ∈ s, X i ω) μ t = ∏ i ∈ s, mgf (X i) μ t :=
-    h_indep.mgf_sum_of_aemeasurable fun i hi ↦ (hX i hi).aestronglyMeasurable.aemeasurable
+  have hprod : mgf (fun ω ↦ ∑ i ∈ s, X i ω) μ t = ∏ i ∈ s, mgf (X i) μ t := by
+    have h := (h_indep.precomp Subtype.val_injective).mgf_sum₀ (t := t)
+      (fun i : s ↦ (hX i i.property).aestronglyMeasurable.aemeasurable) Finset.univ
+    rw [Finset.prod_coe_sort s fun i ↦ mgf (X i) μ t] at h
+    rw [← h]
+    congr 1
+    ext ω
+    simp only [Finset.sum_apply]
+    exact (Finset.sum_coe_sort s fun i ↦ X i ω).symm
   rw [hprod, Finset.sum_mul, Finset.sum_div, exp_sum]
   exact Finset.prod_le_prod₀ (fun i _ ↦ mgf_nonneg)
     (fun i hi ↦ (hX i hi).mgf_le_exp_of_ae_le (hmean i hi) (hb i hi) ht htb)
@@ -155,6 +251,11 @@ theorem mgf_sum_le_exp_of_ae_le {ι : Type*} {X : ι → Ω → ℝ} (h_indep : 
 /-- **Bernstein's inequality.** Let the `Xᵢ`, `i ∈ s`, be independent with mean zero, finite
 second moments and `Xᵢ ≤ b` almost surely, and let `v = ∑ i ∈ s, E Xᵢ²`. Then for `0 ≤ ε`,
 `P(ε ≤ ∑ i ∈ s, Xᵢ) ≤ exp (-ε ^ 2 / (2 * (v + b * ε / 3)))`. -/
+@[blueprint "thm:bernstein"
+  (title := /-- Bernstein's inequality -/)
+  (statement := /-- Let $X_i$, $i\in s$, be independent and square integrable with $\mathbb EX_i=0$ and $X_i\le b$ almost surely, and $v=\sum_{i\in s}\mathbb EX_i^2$. Then $\mathbb P\bigl(\sum_{i\in s}X_i\ge\varepsilon\bigr)\le\exp\bigl(-\frac{\varepsilon^2}{2(v+b\varepsilon/3)}\bigr)$ for every $\varepsilon\ge0$. -/)
+  (proof := /-- Chernoff's bound with \cref{lem:mgf-bernstein-sum}, optimised by \cref{lem:bernstein-exponent}. -/)
+  (latexEnv := "theorem")]
 theorem measureReal_sum_ge_le_of_ae_le {ι : Type*} {X : ι → Ω → ℝ} (h_indep : iIndepFun X μ)
     {s : Finset ι} {b ε : ℝ} (hX : ∀ i ∈ s, MemLp (X i) 2 μ) (hmean : ∀ i ∈ s, μ[X i] = 0)
     (hb : ∀ i ∈ s, ∀ᵐ ω ∂μ, X i ω ≤ b) (hε : 0 ≤ ε) :
@@ -164,7 +265,7 @@ theorem measureReal_sum_ge_le_of_ae_le {ι : Type*} {X : ι → Ω → ℝ} (h_i
   set v := ∑ i ∈ s, ∫ ω, X i ω ^ 2 ∂μ
   have hv0 : 0 ≤ v := Finset.sum_nonneg fun i _ ↦ integral_nonneg fun ω ↦ sq_nonneg _
   -- Optimise the Chernoff bound over `t`.
-  refine TauCeti.le_exp_neg_sq_div_of_forall_le_exp_mul_exp hv0 hε fun t ht htb ↦ ?_
+  refine Real.le_exp_neg_sq_div_of_forall_le_exp_mul_exp hv0 hε fun t ht htb ↦ ?_
   have hS_le : ∀ᵐ ω ∂μ, ∑ i ∈ s, X i ω ≤ s.card * b := by
     filter_upwards [(Filter.eventually_all_finset s).2 hb] with ω hω
     simpa using Finset.sum_le_card_nsmul s (fun i ↦ X i ω) b hω
@@ -181,6 +282,11 @@ theorem measureReal_sum_ge_le_of_ae_le {ι : Type*} {X : ι → Ω → ℝ} (h_i
 almost-everywhere measurable with mean zero and `|Xᵢ| ≤ b` almost surely, and let
 `v = ∑ i ∈ s, E Xᵢ²`. Then for `0 ≤ ε`,
 `P(ε ≤ |∑ i ∈ s, Xᵢ|) ≤ 2 * exp (-ε ^ 2 / (2 * (v + b * ε / 3)))`. -/
+@[blueprint "thm:bernstein-two-sided"
+  (title := /-- Bernstein's inequality, two-sided -/)
+  (statement := /-- Let $X_i$, $i\in s$, be independent with $\mathbb EX_i=0$ and $|X_i|\le b$ almost surely, and $v=\sum_{i\in s}\mathbb EX_i^2$. Then $\mathbb P\bigl(\bigl|\sum_{i\in s}X_i\bigr|\ge\varepsilon\bigr)\le2\exp\bigl(-\frac{\varepsilon^2}{2(v+b\varepsilon/3)}\bigr)$ for every $\varepsilon\ge0$. -/)
+  (proof := /-- \cref{thm:bernstein} for $X_i$ and for $-X_i$. -/)
+  (latexEnv := "theorem")]
 theorem measureReal_abs_sum_ge_le_of_abs_le {ι : Type*} {X : ι → Ω → ℝ}
     (h_indep : iIndepFun X μ) {s : Finset ι} {b ε : ℝ} (hX : ∀ i ∈ s, AEMeasurable (X i) μ)
     (hmean : ∀ i ∈ s, μ[X i] = 0) (hb : ∀ i ∈ s, ∀ᵐ ω ∂μ, |X i ω| ≤ b) (hε : 0 ≤ ε) :
@@ -201,5 +307,9 @@ theorem measureReal_abs_sum_ge_le_of_abs_le {ι : Type*} {X : ι → Ω → ℝ}
   simp only [neg_sq, Finset.sum_neg_distrib] at hlow
   calc μ.real {ω | ε ≤ |∑ i ∈ s, X i ω|}
       ≤ μ.real {ω | ε ≤ ∑ i ∈ s, X i ω} + μ.real {ω | ε ≤ -∑ i ∈ s, X i ω} :=
-        TauCeti.measureReal_le_abs_le_add
+        (measureReal_mono fun ω hω ↦ by simpa [le_abs] using hω).trans (measureReal_union_le _ _)
     _ ≤ _ := (add_le_add hupper hlow).trans (le_of_eq (by ring))
+
+end ProbabilityTheory.iIndepFun
+
+end

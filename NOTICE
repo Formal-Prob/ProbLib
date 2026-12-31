@@ -1,0 +1,60 @@
+ProbLib
+Copyright (c) 2026 The ProbLib contributors
+
+Licensed under the Apache License, Version 2.0; see LICENSE.
+
+This library contains material adapted from other projects under the same licence.
+Every file concerned names its source in its header.
+
+TauCeti, copyright (c) 2026 The Tau Ceti contributors
+https://github.com/TauCetiProject/TauCeti
+commit 5d07c806703200990c3b7c9d464524d2cb4528f6
+Paths below are relative to TauCeti/MeasureTheory/Measure/ResolventTransform/ in
+TauCeti and to ProbLib/Analysis/Stieltjes/ here.
+  Basic.lean, Atoms.lean       adapted in Basic.lean
+  Inversion.lean               adapted in Inversion.lean, Uniqueness.lean, Boundary.lean
+  Density.lean                 adapted in Inversion.lean, Boundary.lean
+  WeakConvergence.lean         adapted in Convergence.lean, Basic.lean
+Paths below are relative to TauCeti/ in TauCeti and to ProbLib/ here.
+  Probability/Moments/Basic.lean, Probability/Moments/Bernstein/Basic.lean,
+  Analysis/SpecialFunctions/Exp/QuadraticBound.lean
+                               adapted in Probability/Concentration/Bernstein.lean
+  Probability/Distributions/Cauchy/ApproximateIdentity.lean
+                               adapted in Analysis/Stieltjes/{Boundary,Convergence}.lean
+  Probability/Moments/HansonWright.lean
+                               adapted in Probability/Concentration/HansonWright.lean
+  Probability/Moments/SubGaussian/ExponentialMoments.lean
+                               adapted in
+                               Probability/Concentration/{HansonWright,SubExponential}.lean
+  Probability/RandomMatrix/Concentration/{Bernstein,LaplaceTransform}.lean
+                               adapted in Probability/Concentration/MatrixBernstein.lean
+  Analysis/Matrix/LiebConcavity.lean
+                               adapted in LinearAlgebra/Lieb.lean
+Paths below are relative to TauCeti/Probability/Distributions/Gaussian/ in TauCeti and
+to ProbLib/Probability/Gaussian/ here.
+  Basic.lean, Independence.lean,
+  IntegrationByParts/{Basic,Multivariate}.lean
+                               adapted in IntegrationByParts.lean
+  IntegrationByParts/Basic.lean
+                               adapted in CovarianceFormula.lean
+  Poincare.lean, Concentration.lean
+                               adapted in Poincare.lean
+Paths below are relative to TauCeti/Probability/DysonBrownianMotion/ in TauCeti and to
+ProbLib/RandomMatrix/DysonBrownian/ here.
+  Drift.lean, Basic.lean       adapted in Path.lean
+
+StatsMLlib
+https://github.com/Lean-MoDS/StatsMLlib
+commit edcd3104f1eaf6b2eba9d2fc7ecb0f09aa7f606f
+Paths below are relative to StatsMLlib/ in StatsMLlib and to ProbLib/ here.
+Copyright (c) 2026 Yuanhe Zhang
+  Probability/RandomMatrix/Lieb.lean
+                               adapted in Analysis/Jensen.lean
+Copyright (c) 2026 Kei Tsukamoto
+  Probability/Gaussian/ChiMean.lean, Analysis/ChiMeanSequence.lean
+                               adapted in Probability/Gaussian/NormMean.lean
+
+cliquefree
+https://github.com/ed359/cliquefree
+commit 40a7ec158d5f88bb23f16ad1d13c74814082a095
+  lean/AxiomAudit.lean         adapted in Audit/Axioms.lean
